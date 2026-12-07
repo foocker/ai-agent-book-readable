@@ -1,0 +1,21 @@
+{
+  "tag": "lean",
+  "rlvp": {
+    "iters": 10,
+    "succ_last5": 0.341,
+    "succ_peak": 0.5,
+    "reward_last5": 0.341,
+    "disc_ep_last5": 0.34,
+    "viol_ep_last5": 2.48,
+    "dead_iters": 0
+  },
+  "outcome": {
+    "iters": 13,
+    "succ_last5": 0.514,
+    "succ_peak": 0.652,
+    "reward_last5": 0.514,
+    "disc_ep_last5": 0.54,
+    "viol_ep_last5": 2.35,
+    "dead_iters": 2
+  }
+}

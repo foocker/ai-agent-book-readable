@@ -40,6 +40,7 @@ export function readableMarkdown({ base = '/' } = {}) {
         if (name in routes) node.url = path(routes[name]) + (fragment ? '#' + fragment : '');
         else if (/^(chapter\d+|introduction|afterword)\.md$/.test(name)) node.url = path(name.replace('.md', '/')) + (fragment ? '#' + fragment : '');
         else if (name === 'LICENSE') node.url = 'https://github.com/foocker/ai-agent-book-readable/blob/main/LICENSE';
+        else if (/^(?:chapter\d+\/|scripts\/|EXPERIMENTS\.md$|experiments\.json$|experiment-files\.json$)/.test(name)) node.url = 'https://github.com/foocker/ai-agent-book-readable/blob/main/' + name + (fragment ? '#' + fragment : '');
       }
       node.children?.forEach(walk);
     };

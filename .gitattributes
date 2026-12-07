@@ -1,0 +1,3 @@
+# Preserve the exact source/evidence bytes recorded in experiment-files.json.
+# In particular, Windows checkout must not change JSON evidence line endings.
+* -text

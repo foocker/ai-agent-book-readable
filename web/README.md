@@ -46,3 +46,5 @@ npm run test:browser
 ```
 
 仓库的 `Publish Astro reader` 工作流在推送 `main` 后构建、检查、测试并发布到 GitHub Pages。首次发布需要仓库启用 Pages，构建来源选择 **GitHub Actions**。源码与站点遵循根目录的 Apache-2.0 许可证；Markdown 适配逻辑参考原项目的 Astro 阅读器。
+
+阅读器中的实验入口指向本仓库内已移植的代码与指南。[实验安装与源码说明](../EXPERIMENTS.md)介绍 Python 依赖、离线入口和固定版本源码；发布前同时核验实验文件哈希及离线回归测试。

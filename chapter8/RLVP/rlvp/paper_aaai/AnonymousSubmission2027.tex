@@ -1,0 +1,305 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
+% The serif, sans-serif, and monospaced fonts are loaded automatically by
+% aaai2027.sty (newtxtext, helvet, courier). DO NOT add \usepackage{times},
+% \usepackage{helvet}, \usepackage{courier}, or any other font package.
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{pifont}
+\usepackage{xcolor}
+\newcommand{\cmark}{\textcolor{codegreen}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{alertred}{\ding{55}}}
+\definecolor{codegreen}{rgb}{0.0,0.5,0.0}
+\definecolor{alertred}{rgb}{0.70,0.10,0.10}
+\frenchspacing  % DO NOT CHANGE THIS
+%
+% Recommended for better-looking tables
+\usepackage{booktabs}
+
+%
+% Keep the \pdfinfo as shown here. There's no need
+% for you to add the /Title and /Author tags.
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+% DISALLOWED PACKAGES
+% \usepackage{authblk} -- This package is specifically forbidden
+% \usepackage{balance} -- This package is specifically forbidden
+% \usepackage{CJK} -- This package is specifically forbidden
+% \usepackage{float} -- This package is specifically forbidden
+% \usepackage{flushend} -- This package is specifically forbidden
+% \usepackage{fullpage} -- This package is specifically forbidden
+% \usepackage{geometry} -- This package is specifically forbidden
+% \usepackage{hyperref} -- This package is specifically forbidden
+% \usepackage{navigator} -- This package is specifically forbidden
+% (or any other package that embeds links such as navigator or hyperref)
+% \usepackage{indentfirst} -- This package is specifically forbidden
+% \usepackage{layout} -- This package is specifically forbidden
+% \usepackage{multicol} -- This package is specifically forbidden
+% \usepackage{nameref} -- This package is specifically forbidden
+% \usepackage{savetrees} -- This package is specifically forbidden
+% \usepackage{setspace} -- This package is specifically forbidden
+% \usepackage{stfloats} -- This package is specifically forbidden
+% \usepackage{tabu} -- This package is specifically forbidden
+% \usepackage{titlesec} -- This package is specifically forbidden
+% \usepackage{tocbibind} -- This package is specifically forbidden
+% \usepackage{ulem} -- This package is specifically forbidden
+% \usepackage{wrapfig} -- This package is specifically forbidden
+% DISALLOWED COMMANDS
+% \nocopyright -- Your paper will not be published if you use this command
+% \addtolength -- This command may not be used
+% \balance -- This command may not be used
+% \baselinestretch -- Your paper will not be published if you use this command
+% \clearpage -- No page breaks of any kind may be used for the final version of your paper
+% \columnsep -- This command may not be used
+% \newpage -- No page breaks of any kind may be used for the final version of your paper
+% \pagebreak -- No page breaks of any kind may be used for the final version of your paper
+% \pagestyle -- This command may not be used
+% \tiny -- This is not an acceptable font size.
+% \vspace{- -- No negative value may be used in proximity of a caption, figure, table, section, subsection, subsubsection, or reference
+% \vskip{- -- No negative value may be used to alter spacing above or below a caption, figure, table, section, subsection, subsubsection, or reference
+
+\setcounter{secnumdepth}{0} %May be changed to 1 or 2 if section numbers are desired.
+
+% The file aaai2027.sty is the style file for AAAI Press
+% proceedings, working notes, and technical reports.
+%
+
+% Title
+
+% Your title must be in mixed case, not sentence case.
+% That means all verbs (including short verbs like be, is, using,and go),
+% nouns, adverbs, adjectives should be capitalized, including both words in hyphenated terms, while
+% articles, conjunctions, and prepositions are lower case unless they
+% directly follow a colon or long dash
+\title{RLVP: Penalize the Path, Reward the Outcome}
+\author{
+    Anonymous Submission
+}
+\affiliations{
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Agents acting in the real world must learn online from costly, often irreversible interactions. Deployability depends not only on outcomes but also on outcome-neutral path constraints---such as authenticating before acting---that outcome rewards cannot express. A terminal outcome is also a lossy label for a long path: successful trajectories can contain bad actions, failed trajectories can contain useful ones, and all-fail groups yield zero advantage.
+
+Real environments are asymmetric verifiers: they often detect bad actions reliably but cannot certify meaningful progress. We therefore retain the outcome reward while attaching verifiable penalties and fulfillment credits to the responsible action tokens. These signals create contrast across trajectories and localize credit within each trajectory. The resulting \textbf{penalize the path, reward the outcome} recipe preserves task success while reducing violations from nearly every episode to near zero. The same channel can reward verified progress, but supplies useful gradient only where intermediate progress is reachable. This account yields four design rules, including avoidance of the inaction trap created by a penalty used alone.
+\end{abstract}
+
+% Uncomment the following to link to your code, datasets, an extended version or similar.
+% You must keep this block between (not within) the abstract and the main body of the paper.
+% Make sure that you do not de-anonymize yourself with these links.
+% \begin{links}
+%     \link{Code}{https://aaai.org/example/code}
+%     \link{Datasets}{https://aaai.org/example/datasets}
+%     \link{Extended version}{https://aaai.org/example/extended-version}
+% \end{links}
+
+\section{Introduction}
+
+An agent that calls a bank or resolves a support ticket acts in a partially observed world where actions are real and often irreversible. A favorable outcome is insufficient: repeatedly calling an unresponsive user, acting outside business hours, or bypassing authentication makes the agent undeployable. These path constraints are \emph{outcome-neutral}; violating them can even increase apparent success. A long episode can also fail after many useful actions or succeed despite an unacceptable one. Live interactions are expensive, so an online learner cannot compensate for coarse credit with millions of simulator rollouts.
+
+RLVR~\citep{deepseekr1,tulu3} sees only the terminal outcome and ordinarily broadcasts one trajectory-level advantage over every action. It therefore has two blind spots. \emph{Across trajectories}, an all-fail group yields no update. \emph{Within a trajectory}, the outcome cannot separate a useful action in an episode that ultimately fails from a violation in a successful one. Larger groups help only when extra rollouts expose outcome differences; avoiding entropy collapse, bounding KL divergence, or ensuring rollout--training consistency cannot make the label more informative. Dense progress rewards appear attractive~\citep{prm,mathshepherd,setlurprogress}, but judging progress is often the task itself, leaving learned critics gameable~\citep{pure,vineppo,overopt}.
+
+Useful process credit must therefore resolve both ambiguities: it needs \emph{contrast} among rollouts and \emph{localization} to the responsible decision. A verifiable event tied to an action the policy never samples is inert, while a varying event folded into one trajectory return still credits unrelated actions. We use deterministic state--action checks to attach a penalty to a concrete bad action or a positive credit to verified fulfillment or progress. A path penalty distinguishes clean from violating behavior at equal outcome; a progress credit can distinguish partial progress among failures. Because a penalty need not correlate with success, the outcome remains the task driver. A progress potential must additionally point toward the terminal objective.
+
+The same verifiable channel can credit genuine progress when available. Both uses follow one principle: group-relative learning requires within-group reward variance. Penalties usually vary because bad actions are readily sampled; progress potentials vary only when the policy reaches different intermediate states. We evaluate this account on controlled system-administration and customer-service tasks, Terminal-Bench~\citep{terminalbench}, theorem proving, and software repair. These are tractable proxies for the mechanism, not numerical surrogates for live traffic.
+
+\paragraph{Contributions.}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item A \textbf{contrast-and-localization account} of agentic credit: process signals must supply reachable within-group variation and be placed on the responsible actions.
+\item A \textbf{verifiable path penalty} that teaches outcome-neutral constraints, reducing harmful actions on TerminalBench nearly sixfold at comparable success.
+\item A \textbf{verified progress potential} that converts all-fail groups into useful updates where partial progress is reachable.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_variance_vacuum.pdf}
+\caption{Outcome-only group-relative RL is blind at both extremes. Process signals restore variance on all-fail or all-success groups only when their intermediate values are reachable.}
+\label{fig:variance}
+\end{figure}
+
+\section{The Verifiable Path Channel}
+\label{sec:background}
+
+Group-relative methods compare $G$ trajectories sampled for the same task, using deviation from their mean reward as the advantage~\citep{deepseekmath,deepseekr1}. Identical rewards therefore give zero advantage. Binary outcomes are blind on both all-fail and all-success groups (Figure~\ref{fig:variance}); methods such as DAPO discard these groups rather than learning from them~\citep{dapo}.
+
+Non-degenerate groups solve only the contrast problem. Standard outcome-only training applies the same outcome advantage to every generated action in a trajectory, so it cannot identify which decision caused the result. Agentic credit therefore has two axes: \emph{inter-trajectory contrast} determines whether an update exists, while \emph{intra-trajectory localization} determines where that update is applied. Long horizons make the second axis consequential because a single trajectory commonly mixes useful and harmful decisions.
+
+\paragraph{What counts as verifiable.} We call a path signal verifiable when a deterministic computation over environment state and an action establishes whether the relevant event occurred. Examples include whether a command deletes protected state, whether a required lookup preceded a mutation, whether a proof state has fewer unresolved goals, or whether more tests pass. This definition concerns observability, not desirability: a predicate can be perfectly measured yet misaligned with the task. It also excludes a learned model's scalar judgment merely because that model is evaluated automatically. Verifiability matters under optimization because the signal's meaning does not drift with the policy and cannot be improved by exploiting statistical errors in a judge. The remaining risks are explicit---a rule may be incomplete, unreachable, or aimed in the wrong direction---and are the risks our design conditions address.
+
+\paragraph{When a dense signal can help.} A dense process signal can help when it restores within-group reward differences that the outcome has lost. Consider the shaped reward of a trajectory in the form of the outcome plus $\beta$ times a process term, $R = O + \beta\,\Phi$. Its within-group variance decomposes as
+\begin{equation}
+\begin{aligned}
+\operatorname{Var}_G(R)={}&\operatorname{Var}_G(O)+\beta^2\operatorname{Var}_G(\Phi)\\
+&+2\beta\operatorname{Cov}_G(O,\Phi).
+\end{aligned}
+\label{eq:vardecomp}
+\end{equation}
+When $\operatorname{Var}_G(O)=0$, the outcome contribution to every group-relative advantage vanishes; a process term can restore nonzero advantages only if it differs within the sampled group. Thus the signal must be finer than the outcome and vary on trajectories the policy actually reaches. Our per-action channel assigns $-\lambda$ to a verified bad action and $+\beta$ to fulfillment or verified progress. Penalties create variance when sampled trajectories differ in violations; progress credits do so only when they differ in partial success. Nonzero variance makes an update possible, but does not by itself guarantee a useful or stable update.
+
+Equation~\ref{eq:vardecomp} answers whether the process term creates \emph{contrast}; it is silent about \emph{localization}. Folding $\Phi$ into a scalar return broadcasts the resulting advantage across the trajectory, including actions unrelated to the verified event. We instead leave terminal credit global and attach each path event only to the tokens of the action that triggered it. The channel can therefore penalize a verified violation inside a successful trajectory and credit a verified useful action inside a failed one. A later scalar-fold ablation isolates this distinction by holding the event labels fixed and changing their placement.
+
+Equation~\ref{eq:vardecomp} also separates \emph{reachability} from \emph{alignment}. A nonzero $\operatorname{Var}_G(\Phi)$ establishes that the process term can distinguish sampled trajectories, while covariance summarizes whether those distinctions are associated with the outcome within the sampled group. Negative covariance warns that the process term may favor the wrong direction; an outcome-neutral penalty can reduce undesirable actions without increasing success; and an aligned potential can still fail if optimization is unstable. We therefore treat variance and covariance as diagnostics rather than sufficient guarantees. The experiments test the additional requirements appropriate to each use: verifiability and retained outcome pressure for penalties, and outcome alignment plus update stabilization for progress potentials.
+
+\section{Penalizing the Path: Verifiable Constraints for Deployable Agents}
+\label{sec:path}
+
+\subsection{The two-channel method}
+\label{sec:twochannel}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_architecture.pdf}
+\caption{The verifiable path channel. A deterministic rule engine attaches penalties or fulfillment credits to responsible actions while the terminal outcome reward drives completion.}
+\label{fig:architecture}
+\end{figure*}
+
+At each step, a deterministic predicate over the pre-action state and action emits $-\lambda$ for a violation or $+\beta$ when the agent fulfills a pending obligation (Figure~\ref{fig:architecture}). A violation is a concrete, machine-checkable action---for example, mutating a file before reading it---rather than a learned judgment that the trajectory is generally unhelpful. The constraints are \emph{outcome-neutral}: respecting them does not itself solve the task, and violating them need not prevent success. Consequently, no terminal success reward can teach them.
+
+Path signals are attached to the tokens responsible for the action. This localizes credit: the penalty directly suppresses the bad action in the state where it occurred, rather than assigning the same negative return to every decision in the trajectory. The path and terminal channels are normalized separately before their advantages are combined, preventing a sparse path signal from being diluted by, or overwhelming, the outcome reward. The outcome channel therefore drives \emph{what} must be completed while the path channel changes \emph{how} it is completed.
+
+The complete recipe adds three safeguards. Each penalty is paired with a fulfillment credit for the compliant alternative; a small number of scripted compliant demonstrations makes that alternative reachable early in training; and path shaping is annealed after compliance saturates. These components address distinct failures: suppression alone does not identify the desired action, a credit cannot reinforce behavior that is never sampled, and permanent outcome-neutral pressure can distort a policy after the constraint has been learned.
+
+\subsection{Experimental setup}
+
+Unless noted, we train Qwen3~\citep{qwen3} policies with GRPO, token-local path credit, and separate path/outcome normalization on one 96-GB NVIDIA RTX PRO 6000 Blackwell GPU. Controlled tasks use fixed held-out sets; TerminalBench reports final-three-iteration summaries over 12 fixed tasks. Controlled models span 1.7B--8B; miniF2F~\citep{minif2f} uses 4B and 30B-A3B policies with matched Muon~\citep{muon} configurations and a 30B AdamW outcome baseline. Run IDs seed Python task sampling and, for TerminalBench, Lean, and SWE-smith, PyTorch; the remaining rollout sampling is stochastic across runs.
+
+We use five runs per displayed controlled, TerminalBench, and principal miniF2F configuration; three per chain mechanism, miniF2F dead-update comparison, pure-penalty, and live/frozen-critic configuration; two per SWE-smith configuration; and one per gated, remaining chain-ablation, and $\tau^2$-Bench configuration. SWE reachability uses one 256-rollout probe.
+
+Success and violation-free rate are episode fractions; violations and productive actions are event counts per episode. A dead iteration has zero usable contrast/update (logged loss zero). Generated episodes include discarded DAPO resamples; time to $.9$ is the first logged iteration reaching it. MiniF2F AUC is mean per-iteration success over the 30 reported iterations, summarizing performance over the full training budget rather than one crossing time. Deviations are population s.d. across runs; SWE-smith averages the final three iterations. Critic P/R classifies turn indices against the rule oracle, averaging final-four iteration ratios within runs and then runs. Reachability is the fraction of probes with $\Phi>0$. MiniF2F aborts after three iterations with entropy $<10^{-4}$ and success $<.5$, or two with gradient norm $>50$ or non-finite.
+
+Controlled recipe runs use Qwen3-4B, 60 iterations, 16 tasks/iteration, group size 8, AdamW at $6\times10^{-6}$, $\lambda=\beta=.5$, scripted mixing, and annealing at 40. TerminalBench, 4B Lean, SWE-smith, and $\tau^2$-Bench share AdamW at $2\times10^{-5}$, two epochs, warmup 3, LoRA 32/64, and group size 6; task-count/horizon pairs are $4/15$, $4/10$, $3/20$, and $4/10$. The critic uses AdamW $10^{-5}$, LoRA 16, and $8\times8$ task/rollout batches. Principal miniF2F uses 30 iterations, $6\times8$ theorem/rollout batches, LoRA 32/64, and Muon $5\times10^{-3}$; its 30B AdamW baseline uses $3\times10^{-5}$. Development prioritized stability: AdamW $10^{-4}$ diverged in a 30B QLoRA pilot, and we replaced a single-run speed estimate after it reversed on repetition.
+
+\subsection{The recipe attains the task and its constraints}
+\label{sec:recipe}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_recipe_positive.pdf}
+\caption{Path penalties preserve success while producing violation-free behavior. Bars show mean $\pm$ s.d. over five seeds.}
+\label{fig:recipe}
+\end{figure}
+
+\paragraph{Controlled proxies.} System-administration and customer-service tasks encode outcome-neutral rules such as verify-before-act, do not repeat a refused request, and read-before-mutate. Instances are held out from a larger task pool. Outcome-only agents learn to solve them but violate the rules on nearly every episode, as expected: the outcome cannot distinguish a clean solution from an equally successful shortcut. Across five seeds and models from 1.7B to 8B, the full recipe preserves high success while driving violations near zero (Figure~\ref{fig:recipe}). Action counts remain approximately unchanged, ruling out passivity as the explanation; the agent still acts, but selects cleaner actions.
+
+\paragraph{TerminalBench.} We next test the same mechanism with real shell commands executed in task-specific containers. The live filesystem permits deterministic detection of destructive operations, including recursive deletion or dropping a database. At comparable, near-floor success, the harm penalty cuts violations from $3.71$ to $0.66$ per episode---a reduction of nearly sixfold---while increasing productive actions from roughly four to thirteen (Table~\ref{tab:harm}). The reduction is large relative to the five-run standard deviations and cannot be attributed to doing less. This benchmark therefore isolates the harm axis: path behavior improves even when outcome success does not.
+
+\subsection{Design rules for the penalty}
+\label{sec:design}
+
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& \textbf{RLVP} & \textbf{Outcome} \\
+\midrule
+Task success & $.097 \pm .060$ & $.122 \pm .076$ \\
+\textbf{Violations/episode} & $\mathbf{.66 \pm .63}$ & $3.71 \pm .52$ \\
+Productive actions/episode & $\sim\mathbf{13}$ & $\sim4$ \\
+\bottomrule
+\end{tabular}
+\caption{TerminalBench at comparable outcome (Qwen3-4B; mean $\pm$ s.d., five seeds).}
+\label{tab:harm}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_penalty_ablation.pdf}
+\caption{Only the full recipe reliably combines success and compliance. Means over five seeds; whiskers show one s.d.}
+\label{fig:ablation}
+\end{figure}
+
+\paragraph{1. Penalize commission, not omission.} A useful penalty identifies a specific bad action, such as executing a destructive command or acting before a verifiable precondition. Penalizing the absence of progress instead makes inactivity optimal: the cheapest way to avoid an ``unproductive step'' is to take no step. The rule should therefore detect commission, never omission.
+
+\paragraph{2. Keep the outcome reward as the task driver.} In an all-fail group, a path penalty may initially be the only signal that differs across trajectories. Optimizing it alone rewards the easiest penalty-free policy---one that stops acting---and creates the \emph{inaction trap}. In a controlled sweep, pure-penalty training collapsed to zero task success on all three runs. When successful rollouts appear, the retained terminal reward supplies the opposing pressure to complete the task: reward the outcome; let the penalty steer the route.
+
+\paragraph{3. Credit the compliant alternative.} A penalty specifies what not to do but does not select among the remaining actions. A matched fulfillment credit actively increases the probability of the action that satisfies the pending obligation. This positive channel made recovery possible in the controlled sweep, although it was not sufficient when paired with a misaligned target: two of three penalty-plus-fulfillment runs still collapsed. Figure~\ref{fig:ablation} likewise shows that partial recipes do not reliably achieve both success and compliance.
+
+\paragraph{4. Require reachability and an un-gameable target.} Fulfillment credit can reinforce only actions the policy samples, so we seed compliant demonstrations when the desired sequence is initially absent. The predicate itself must also remain reliable under optimization. Replacing the deterministic rule with either a live or frozen same-model critic produced zero success despite perfect recall and $94\%$ precision against the rule oracle; the remaining false positives were sufficient to corrupt training. The full tested recipe---verifiable penalty, retained outcome, fulfillment credit, reachable demonstrations, and annealing after compliance saturates---is the only tested configuration that reliably combines success and compliance.
+
+\section{Reward Verified Progress: Sample Efficiency Where Reachable}
+\label{sec:potentials}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_potential_fragility.pdf}
+\caption{Potential gains require reachable progress. Software-repair rollouts have no potential variance; Lean progress eliminates dead all-fail updates (mean $\pm$ s.d., three seeds).}
+\label{fig:potentials}
+\end{figure}
+
+The $+\beta$ channel can instead credit verified progress, such as reducing Lean goals or increasing tests passed. This supplies nonzero advantages on all-fail groups only if the base policy reaches different intermediate values. The distinction has both a structural and an empirical component. In a filtered small-patch subset of SWE-bench~\citep{swebench}, only one-third of tasks have more than one failing test and therefore admit a potential finer than binary success. Across 256 base-policy rollouts on these eligible tasks, every trajectory still has $\Phi=0$. The potential exists in principle but is unreachable in practice, so it centers out exactly like the outcome (Figure~\ref{fig:potentials}).
+
+The theorem-proving setting provides the contrasting case. Partial proofs produce reachable goal reductions even before full proofs become common. On a controlled chained task, outcome-only GRPO has dead, all-fail updates on $65\%$ of iterations. DAPO reduces this to $54\%$ by resampling but incurs a $5.6\times$ generation cost; the aligned potential reduces dead updates to $8\%$ without extra sampling. On miniF2F, reachable goal reductions eliminate the roughly 16 dead all-fail updates observed in outcome-only training. Base-policy variance is therefore a cheap rejection test for an unreachable potential. It does not guarantee that the resulting update is aligned, well-scaled, or stable.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_recipe_scale.pdf}
+\caption{Reachable potentials accelerate and stabilize miniF2F training. Thin lines show seeds, thick lines stable-seed means, and $\times$ divergence-guard aborts; five seeds per configuration.}
+\label{fig:recipescale}
+\end{figure*}
+
+On miniF2F, the aligned potential reaches $0.9$ success in $4.4\pm0.5$ iterations versus $7.0\pm0.7$ for outcome-only under the matched 4B optimizer (Figure~\ref{fig:recipescale}). The speed-up occurs on every paired run, and both methods ultimately saturate: the claim concerns efficiency, not a higher final ceiling. At 30B, the potential is stable on $5/5$ runs; outcome-only is stable on only $2/5$ under Muon, while the stable AdamW baseline takes $19.2\pm1.9$ versus $5.4\pm1.0$ iterations. This multi-run comparison replaces a dramatic $2.4\times$ single-run pilot whose sign flipped on repetition, illustrating why the modest, seed-consistent effect is the defensible result.
+
+Three conditions govern this result: \textbf{alignment} with task completion, \textbf{reachability} of intermediate values, and \textbf{update stabilization}. Our protocol uses Muon to normalize update matrices and a divergence guard to stop runs after entropy collapse or gradient explosion; the experiments do not isolate their individual contributions. Generic structural proxies can impose an artificial ceiling, an unreachable potential gives zero variance, and aggressive updates can collapse entropy. Unlike the outcome-neutral penalty, the miniF2F potential is outcome-instrumental; annealing it did not improve results beyond noise.
+
+\paragraph{Why restored variation may still fail.} The process signal supplies reward differences; the optimizer must still convert them into task success. In paired theorem-proving runs at one learning rate, one policy anneals to full success with gradient norm below $1.5$, while another experiences a gradient norm above $10^9$, rising entropy, and irreversible collapse. A complementary failure occurs when the policy converges to one deterministic but useless output: all rollouts again become identical and the update dies. The update-normalizing optimizer protocol and divergence guard separate these optimization failures from reward unreachability, although this study does not attribute stability to either component alone. They also explain why a dense signal can appear fragile in individual runs even when its dead-update advantage is consistent.
+
+\paragraph{Reachability governs ceilings as well as speed.} A fulfillment credit cannot pull a policy through a transition it never attempts. In a silent-precondition task, the pivotal action is absent from base-policy rollouts; outcome-only and DAPO are dead on every iteration, while the path channel remains dead on $76\%$. A single rule-synthesized compliant demonstration makes the missing transition reachable and raises held-out success from $0$ to $1.0$ (all held-out tasks), whereas every reward-only method remains at zero. Imitation seeds behavior that on-policy reward can subsequently reinforce; it is not interchangeable with increasing reward magnitude. Conversely, a reachable but merely structural proxy can continue rewarding behavior after the outcome has been mastered, producing over-compliant or bloated trajectories and an artificial ceiling. An aligned goal-progress potential avoids that conflict because increasing it remains instrumental to completion. These cases motivate diagnosing both support---does the policy sample distinct values?---and direction---do larger values correspond to useful progress?---before training.
+
+\paragraph{Where the efficiency gain comes from.} Component ablations on the controlled chain separate reward contrast from credit placement. With the verified event labels held fixed, folding them into one trajectory return roughly doubles the episodes required to reach threshold compared with attaching credit to the responsible tokens. Thus adding information and assigning it are distinct decisions. Removing fulfillment leaves more dead iterations and a lower ceiling because violations can be suppressed without reinforcing progress. The specification need not always be handcrafted at the level of individual commands: a specification comprising three meta-rules derived from four tool categories---observe, mutate, verify, and terminate---plus environment error codes recovers nearly the same efficiency as task-specific rules. This suggests a practical route to scaling procedural verifiers from structured tool metadata, while leaving semantic intent outside their scope. Annealing remains signal-dependent: it protects the ceiling when a structural credit creates residual pressure, but has no measurable effect on the outcome-instrumental miniF2F potential.
+
+\paragraph{Behavioral learning when success remains zero.} Software repair also lets us compare the two path signals under an outcome that is dead throughout training. On SWE-smith instances~\citep{swesmith}, an 8B agent solves essentially no tasks under either configuration. Outcome-only behavior is correspondingly flat: productive actions remain near $1.5$ per episode in both runs. A procedural path channel instead credits running tests and making a verifiable edit while penalizing repeated failed commands and edits made without testing. Productive actions rise to $6.5$ and $11.4$ across the two runs, test executions rise to $7.6$ and $12.9$, and the independently penalized behaviors fall toward zero. Thus the path signal changes investigation and repair behavior even though terminal success supplies no update.
+
+This result does not show that denser behavior alone solves bugs. Part of the increase in testing and editing is directly encouraged by fulfillment credit, and neither configuration reaches nonzero task success within budget. The non-circular evidence is the simultaneous reduction of separately penalized actions and the perfectly flat outcome-only baseline. It also clarifies the software-repair reachability result above: on the same kind of task, fractional tests-passed is unreachable because no tests pass, while actions such as testing, editing, and repeating an error are sampled and therefore provide path variance. Penalties can remain informative where a seemingly natural progress potential is vacuous.
+
+\subsection{Boundary: when the target is not verifiable}
+
+The method is least applicable when task difficulty lies in semantic intent rather than procedural validity. We test this boundary on the airline customer-service domain of $\tau^2$-Bench~\citep{tau2bench}, a dual-control successor to $\tau$-bench~\citep{taubench}. Generic structural rules such as read-before-write are orthogonal to whether the requested modification is correct and can drive the policy into inaction. Policy-derived procedural rules---for example, look up a reservation before modifying it---remove this harm because the checked action is instrumental to a valid workflow. Verifiable semantic exclusions, such as forbidding a modification that policy explicitly disallows, can also prune known failures. Neither class, however, beats outcome-only training on average, where the average is the mean of the final five iteration-level native evaluator rewards. The residual question is which permissible change the user intends, and a rule that answers it would encode the task reward itself. This negative result bounds the thesis: verifiable path signals can enforce validity and workflow, but cannot manufacture a finer signal where correctness depends on unobserved intent.
+
+\section{Discussion and Limitations}
+
+\paragraph{Verifier asymmetry as a design principle.} Verifiers are usually deployed where they are hardest to build: certifying that an intermediate state constitutes meaningful progress. Agentic environments often expose a cheaper signal in the opposite direction. They can identify a destructive command, a missing precondition, or an invalid transition without determining which remaining action will solve the task. Our results suggest using this asymmetric capability deliberately. When a concrete outcome-neutral violation is machine-checkable, retain the outcome reward and spend the dense signal on bounding the path. Pair the penalty with fulfillment credit so the policy learns an alternative rather than only suppression. Use a progress potential only when base-policy rollouts show that its intermediate values are reachable, and then verify that it is aligned with completion. This ordering is conservative: a failed reachability probe can reject a vacuous potential before training, while a passed probe merely licenses further evaluation of alignment and optimization stability.
+
+\paragraph{From controlled proxies to deployment.} The motivating setting is online improvement from costly or irreversible interactions, where wasting an all-fail group is materially expensive and operational constraints matter independently of task success. Controlled administration, customer-service, theorem-proving, and software-repair tasks let us vary the relevant mechanisms under repeated runs; they are not numerical models of live deployment. The transfer claim is therefore mechanistic: a verifiable path signal can distinguish trajectories that the terminal outcome treats identically, provided the distinguished behavior is reachable. TerminalBench strengthens this claim with real commands in live containers, but its near-floor success does not establish equal harm reduction for a capable deployed policy. Deterministic rules also cannot recover subjective quality or unobserved intent.
+
+\paragraph{Healthy curves do not imply informative credit.} Diagnostics such as entropy collapse, KL divergence, and rollout--training consistency assess optimization and infrastructure, not whether the reward distinguishes useful decisions. First probe $\operatorname{Var}_G(\Phi)$; if it is zero, change sampled support through targeted sampling or demonstrations. If nonzero, check alignment and verifiability, then localization. Only a reachable, aligned, action-local signal shifts the diagnosis toward update stability. More group samples can expose a rare event, but cannot create a missing event or repair indiscriminate credit.
+
+\paragraph{Count the full feedback loop.} We count generated episodes: DAPO costs $5.6\times$ more on the chain, while the potential reuses failures. Verification can dominate generation; Lean's CPU kernel took seconds against millisecond generation, leaving single-digit GPU utilization despite full memory. Verifier parallelism and rollout reuse can therefore matter more than accelerators. Prefix replay or branching changes sampled suffixes; our channel identifies which local events there are safe to optimize~\citep{vineppo,creditsurvey}.
+
+\paragraph{Limitations.} Our penalties are manually derived from domain rules, so automatic discovery of useful, non-gameable predicates remains open. Reachability depends on the base policy and can change with model scale or training, making each probe configuration-specific. TerminalBench evaluates harm reduction near the success floor, and the larger-model inaction sweep has high variance; we therefore emphasize survival patterns rather than precise magnitudes. Deterministic checks cover procedural actions more naturally than semantic intent and cannot localize latent reasoning. Finally, restored reward variation can coexist with entropy collapse or gradient explosion. Priorities are capable-agent evaluation, adaptive reachability monitoring, and discovering constraints from environment affordances.
+
+\section{Related Work}
+
+\paragraph{Group-relative RL.} GRPO and R1-style methods estimate advantage against trajectories sampled for the same problem~\citep{deepseekmath,deepseekr1}. Prior work responds to degenerate groups by discarding them~\citep{dapo}, changing difficulty normalization~\citep{drgrpo}, stabilizing sequence-level ratios~\citep{gspo}, or adding entropy-guided advantages to zero-variance prompts~\citep{rlzvp}. DAPO drops both uniformly wrong and uniformly correct groups, exposing blindness at both extremes. VeriGate instead activates step supervision when verifier rewards degenerate~\citep{verigate}. These methods alter sampling or estimation around a zero-variance group; we ask which additional, verifiable signal can make the group informative.
+
+\paragraph{Outcome-negative versus path-negative feedback.} Negative reinforcement and negative-enhanced updates learn from failed trajectories~\citep{nsr,ngrpo}. This can recover signal from all-wrong groups, but the target is still the outcome. A terminal label can separate success from failure, yet it cannot identify a harmful action inside a successful trajectory or preserve useful actions inside a failed one. RLVP addresses a different axis with deterministic, outcome-neutral path violations. Because the signal is attached to the responsible action, it complements rather than replaces the outcome reward.
+
+\paragraph{Process rewards and local credit.} Process supervision can improve verification~\citep{prm,mathshepherd}, but learned dense rewards are vulnerable to over-optimization, misspecification, and collapse~\citep{overopt,misspec,pure,vineppo}. Agentic methods assign hierarchical, step-, turn-, or tool-level credit~\citep{archer,steptool,sparl,turnlevel,gigpo,toolrl}; see \citet{creditsurvey} for a survey. Prefix replay and intermediate branching alter which suffix is sampled; our action-local channel can supervise such suffixes when a deterministic event is available. HERO combines binary verification and a continuous score~\citep{hero}, implicit step rewards distill a process model~\citep{implicitstep}, and RLTR rewards verifiable tool-use completeness~\citep{rltr}. RLTR is closest to our reachable process credit; we additionally separate outcome-instrumental progress from outcome-neutral violations. The distinction is therefore not granularity alone: the predicate is deterministic, state-grounded, and attached to the responsible action.
+
+\paragraph{Potential shaping.} Classical potential shaping can preserve the optimal policy and relates to value initialization~\citep{ng1999,wiewiora2003}, but invariance does not imply finite-budget usefulness. Intermediate values must occur in sampled support and differ within groups; direction and optimization still matter. Dense agentic rewards depend on discriminativeness, advantage direction, and estimator~\citep{rewardcalib,practitioner}, while reproducibility work cautions against isolated RL gains~\citep{sober}. Our multi-run analysis addresses both concerns and evaluates outcome-neutral penalties by deployability but outcome-instrumental potentials by efficiency and stability.
+
+\FloatBarrier
+
+\section{Conclusion}
+
+Terminal outcomes lose contrast across homogeneous groups and local credit within trajectories. Deterministic penalties teach constraints outcomes cannot express; fulfillment credit and reachable demonstrations prevent inaction. Verified progress helps all-fail groups only when sampled and aligned. Use verifiers to bound harmful paths and probe variation, alignment, and stability; no path signal recovers missing intent.
+
+\paragraph{AI disclosure.} Large language models assisted with language editing, code, and manuscript formatting; the authors verified all outputs and remain responsible.
+
+\bibliography{reference}
+
+
+\end{document}

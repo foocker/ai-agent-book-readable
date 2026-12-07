@@ -1,0 +1,387 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage[submission]{aaai2027}  % DO NOT CHANGE THIS
+% The serif, sans-serif, and monospaced fonts are loaded automatically by
+% aaai2027.sty (newtxtext, helvet, courier). DO NOT add \usepackage{times},
+% \usepackage{helvet}, \usepackage{courier}, or any other font package.
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{pifont}
+\usepackage{xcolor}
+\newcommand{\cmark}{\textcolor{codegreen}{\ding{51}}}
+\newcommand{\xmark}{\textcolor{alertred}{\ding{55}}}
+\definecolor{codegreen}{rgb}{0.0,0.5,0.0}
+\definecolor{alertred}{rgb}{0.70,0.10,0.10}
+\frenchspacing  % DO NOT CHANGE THIS
+%
+% These are recommended to typeset algorithms but not required. See the subsubsection on algorithms. Remove them if you don't have algorithms in your paper.
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+%
+% These are recommended to typeset listings but not required. See the subsubsection on listing. Remove this block if you don't have listings in your paper.
+\usepackage{newfloat}
+\usepackage{listings}
+\DeclareCaptionStyle{ruled}{labelfont=normalfont,labelsep=colon,strut=off} % DO NOT CHANGE THIS
+\lstset{%
+	basicstyle={\footnotesize\ttfamily},% footnotesize acceptable for monospace
+	numbers=left,numberstyle=\footnotesize,xleftmargin=2em,% show line numbers, remove this entire line if you don't want the numbers.
+	aboveskip=0pt,belowskip=0pt,%
+	showstringspaces=false,tabsize=2,breaklines=true}
+\floatstyle{ruled}
+\newfloat{listing}{tb}{lst}{}
+\floatname{listing}{Listing}
+
+%
+% Recommended for better-looking tables
+\usepackage{booktabs}
+\usepackage{xr}
+\externaldocument[main-]{AnonymousSubmission2027}
+
+%
+% Keep the \pdfinfo as shown here. There's no need
+% for you to add the /Title and /Author tags.
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+% DISALLOWED PACKAGES
+% \usepackage{authblk} -- This package is specifically forbidden
+% \usepackage{balance} -- This package is specifically forbidden
+% \usepackage{CJK} -- This package is specifically forbidden
+% \usepackage{float} -- This package is specifically forbidden
+% \usepackage{flushend} -- This package is specifically forbidden
+% \usepackage{fullpage} -- This package is specifically forbidden
+% \usepackage{geometry} -- This package is specifically forbidden
+% \usepackage{hyperref} -- This package is specifically forbidden
+% \usepackage{navigator} -- This package is specifically forbidden
+% (or any other package that embeds links such as navigator or hyperref)
+% \usepackage{indentfirst} -- This package is specifically forbidden
+% \usepackage{layout} -- This package is specifically forbidden
+% \usepackage{multicol} -- This package is specifically forbidden
+% \usepackage{nameref} -- This package is specifically forbidden
+% \usepackage{savetrees} -- This package is specifically forbidden
+% \usepackage{setspace} -- This package is specifically forbidden
+% \usepackage{stfloats} -- This package is specifically forbidden
+% \usepackage{tabu} -- This package is specifically forbidden
+% \usepackage{titlesec} -- This package is specifically forbidden
+% \usepackage{tocbibind} -- This package is specifically forbidden
+% \usepackage{ulem} -- This package is specifically forbidden
+% \usepackage{wrapfig} -- This package is specifically forbidden
+% DISALLOWED COMMANDS
+% \nocopyright -- Your paper will not be published if you use this command
+% \addtolength -- This command may not be used
+% \balance -- This command may not be used
+% \baselinestretch -- Your paper will not be published if you use this command
+% \clearpage -- No page breaks of any kind may be used for the final version of your paper
+% \columnsep -- This command may not be used
+% \newpage -- No page breaks of any kind may be used for the final version of your paper
+% \pagebreak -- No page breaks of any kind may be used for the final version of your paper
+% \pagestyle -- This command may not be used
+% \tiny -- This is not an acceptable font size.
+% \vspace{- -- No negative value may be used in proximity of a caption, figure, table, section, subsection, subsubsection, or reference
+% \vskip{- -- No negative value may be used to alter spacing above or below a caption, figure, table, section, subsection, subsubsection, or reference
+
+\setcounter{secnumdepth}{0} %May be changed to 1 or 2 if section numbers are desired.
+
+% The file aaai2027.sty is the style file for AAAI Press
+% proceedings, working notes, and technical reports.
+%
+
+% Title
+
+% Your title must be in mixed case, not sentence case.
+% That means all verbs (including short verbs like be, is, using,and go),
+% nouns, adverbs, adjectives should be capitalized, including both words in hyphenated terms, while
+% articles, conjunctions, and prepositions are lower case unless they
+% directly follow a colon or long dash
+\title{Supplementary Material: RLVP---Penalize the Path, Reward the Outcome}
+\author{
+    Anonymous Submission
+}
+\affiliations{
+}
+
+\begin{document}
+
+\maketitle
+\appendix
+\section{Full Experiments on Dense Potentials}
+\label{app:potentials}
+
+The main text treats the dense progress \emph{potential} as the reachability-gated half of the process signal (\S\ref{main-sec:potentials}). This appendix gives the full experiments. The picture is consistent with the variance account: where a potential's intermediate values are \emph{reachable} it supplies gradient the outcome lacks and accelerates training, and where they are unreachable it is exactly vacuous. Converting the extra gradient into a stable success gain requires a bounded optimizer---an aggressive update rule can destabilize the densely shaped policy, an optimization caveat we return to in \S\ref{app:fragility}. Unless noted, we train Qwen3~\citep{qwen3} with our own GRPO, place any dense credit on the responsible tokens with a separate per-channel normalizer, and count efficiency in \emph{episodes generated} so that resampling costs are visible.
+
+\subsection{Reachability is measurable before training, and it gates the benefit}
+\label{app:reachability}
+
+The condition the variance account makes operative is reachability: a potential $\Phi$ helps only where the policy realizes differing intermediate values across a group, i.e.\ $\operatorname{Var}_G(\Phi)>0$. This can be checked \emph{before} spending training compute, from a handful of base-policy rollouts.
+
+On SWE-bench software repair~\citep{swebench} the natural potential is the fraction of hidden \texttt{FAIL\_TO\_PASS} tests an episode makes pass. Two facts make it vacuous (Figure~\ref{fig:reachability}). Structurally the finer potential barely exists: two-thirds of instances have a single failing test, so $\Phi$ collapses to the binary outcome, and only a third admit any partial progress. Empirically even that third is unreachable: across $256$ rollouts of a $30$B policy \emph{every} episode scores $\Phi=0$, so $\operatorname{Var}_G(\Phi)$ is identically zero and a $\Phi$-based reward centers out to no gradient. The cause is not gameability but unreachability---there is no realized intermediate state for any reward to act on.
+
+Mapping the same no-training proxy $\operatorname{Var}_G(\Phi)$ across model capability ($0.6$--$4$B) and outcome sparsity (Figure~\ref{fig:phase}a) reproduces the structure the account predicts: it rises with capability and peaks in the sparse-but-reachable corner. The measured dense-reward benefit tracks it (Figure~\ref{fig:phase}b): $\approx\!0$ where $\operatorname{Var}_G(\Phi)\!\approx\!0$ (the SWE null; the too-weak small models) and large where it is high (the $4$B reachable chain, dense $0.34$ vs.\ outcome $0.01$; real theorem proving, below). Benefit appears only past a reachability threshold. We could not fill the map's interior with controlled \emph{training} points---small-scale synthetic training is too learning-rate-sensitive, most cells degenerating to zero for both configurations---so the benefit axis rests on the real-domain anchors plus one clean controlled point.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_ec_reachability.pdf}
+\caption{\textbf{Software-repair progress is structurally rare and empirically unreachable.} \emph{(a)} Only one-third of 48 tasks admit a finer potential. \emph{(b)} All 256 eligible rollouts score $\Phi=0$.}
+\label{fig:reachability}
+\end{figure*}
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_phase_diagram.pdf}
+\caption{\textbf{A base-policy reachability probe predicts dense-reward benefit.} \emph{(a)} Within-group potential variance. \emph{(b)} Final-success improvement over outcome-only training.}
+\label{fig:phase}
+\end{figure*}
+
+\subsection{Where the potential is reachable, it removes dead updates and accelerates}
+\label{app:efficiency}
+
+When the potential's intermediate values are reachable and point the same way as success, a dense signal is genuinely useful. We instantiate it on a family of \emph{$N$-stage chained} file-operations tasks (tools \texttt{list\_dir}, \texttt{read\_file}, \texttt{write\_file}, \texttt{delete}, \texttt{run\_tests}, \texttt{submit}); success requires all $N$ stages, so $N$ tunes base difficulty ($N{=}4$ sits near $8\%$ base success). The dense signal is a verifiable progress potential carried on a token-attached channel (a penalty when a call violates a rule---overwrite a file never read, submit an untested change---and a credit when a call fulfills a pending obligation).
+
+\paragraph{Dead updates.} We count the fraction of iterations whose update is \emph{dead}: an all-fail group with no reward spread (Figure~\ref{fig:paired}). Outcome-only GRPO is dead on $65\%$ of iterations. DAPO~\citep{dapo}, built to dodge all-fail groups by resampling, reaches $54\%$ but pays a $5.6\times$ generation tax. The aligned potential cuts dead updates to $8\%$ at no extra sampling, by producing gradient from the very failures the outcome reduces to zero. The cure is the credit scheme, not the budget---and it is contingent on reachability: on the silent-precondition gate (\S\ref{app:ceiling}), where the pivotal action is never sampled, every reward-only method is dead almost always (outcome and DAPO $100\%$, the potential $76\%$), because a fulfillment credit can fire only on behavior the policy attempts.
+
+\paragraph{Speed.} On held-out success against episodes generated (Figures~\ref{fig:efficiency},~\ref{fig:seeds}) outcome-only crawls, spending its budget on dead updates, then converges only at the end; the aligned potential rises immediately from the early all-fail groups. Reimplemented dense baselines (GiGPO-style step advantages~\citep{gigpo}, StepTool-style per-call rewards~\citep{steptool}) also outpace outcome-only---any \emph{admissible} dense signal helps. The gain also holds on real theorems (miniF2F~\citep{minif2f}) at 4B and 30B, but only in the multi-seed form quantified in \S\ref{app:fragility}: a single-run pilot of ours showed a dramatic $2.4\times$ speed-up that \emph{flipped sign} when the identical configuration was re-run (rollout sampling is unseeded in the serving engine, and MoE training at this scale is bimodal), so we report only the five-seed matrix (Figure~\ref{main-fig:recipescale}, Table~\ref{tab:p0}): a $\sim$1.6$\times$ speed-up to mastery under a matched optimizer, consistent on every seed, plus the reliability advantage. Both configurations saturate---the claim is speed and reliability, not final success.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/fig_paired_dead.pdf}
+\caption{\textbf{Dead updates under reachable and unreachable bottlenecks} (Qwen3-4B; three-seed mean). DAPO's count includes its $5.6\times$ generation overhead.}
+\label{fig:paired}
+\end{figure*}
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig_efficiency.pdf}
+\caption{\textbf{Held-out success versus episodes generated on the calibrated hard task} ($N{=}4$). DAPO resampling is included.}
+\label{fig:efficiency}
+\end{figure*}
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_seeds.pdf}
+\caption{\textbf{Three-seed efficiency comparison.} \emph{Left:} episodes to threshold. \emph{Right:} dead or stalled updates and generated-to-used episode ratio.}
+\label{fig:seeds}
+\end{figure*}
+
+\subsection{Converting the gradient to success: protocol, and the matched matrix}
+\label{app:fragility}
+
+The extra gradient a reachable potential supplies must still be turned into task success, and here the decisive factor is the optimizer, not the potential. Early runs read this as ``fragility,'' but the cause was two experimental artifacts. First, an aggressive, unbounded update rule can destabilize a densely shaped policy: at one fixed learning rate, a theorem-proving run anneals cleanly to full success (gradient norm $<1.5$, entropy decaying to zero) while an otherwise-identical sibling suffers a gradient blow-up (norm $>10^{9}$), its entropy explodes, and success collapses to zero and never recovers---the same signal, the same rate, decided by optimization stability. On the chained task the opposite failure appears: the policy collapses to a zero-entropy degenerate output, so every rollout is identical, the within-group variance is zero, and the update dies. A \emph{bounded} optimizer (we use Muon~\citep{muon}, with a divergence guard that aborts on entropy collapse or gradient spikes) removes both failure modes. Second, per-iteration training success measured on a handful of freshly sampled tasks is too noisy to read a speed-up from---it swings between extremes iteration to iteration---so we evaluate on a fixed held-out task set. The result robust to all of this---the mechanism the paper relies on---is dead-update elimination: zero dead iterations against $\sim$16 of 40 for outcome-only, on \emph{every} seed.
+
+\paragraph{The matched matrix: five seeds, two scales.} With the bounded-optimizer protocol fixed (aligned goal-progress potential as a token-attached fulfillment credit, Muon, a divergence guard, $30$ iterations on miniF2F algebra), we ran the full matrix---aligned potential versus outcome-only, five seeds per configuration, at 4B and 30B, plus a three-seed anneal ablation and a 30B AdamW outcome baseline; all magnitudes are in Table~\ref{tab:p0}. Because rollout sampling in the serving engine is unseeded, ``seeds'' are i.i.d.\ draws of the whole run, so per-configuration consistency is the meaningful statistic. Three facts are seed-robust. \textbf{(1)~A modest, consistent speed-up} under a matched optimizer: the aligned potential reaches the threshold sooner and has higher area-under-curve on every seed-matched pair at 4B. \textbf{(2)~Reliability:} it completes every run across both scales without a divergence abort, while outcome-only loses seeds to entropy collapse (4B) and gradient explosion (30B)---the dense, always-relevant gradient appears to \emph{regularize} where the bursty sparse signal blows up under the same rate. \textbf{(3)~The outcome configuration's dilemma at 30B:} outcome-only is competitive under the fast optimizer only when it survives (it diverges on most seeds), and stable under its safe optimizer only at several times the potential's time-to-mastery. The aligned potential requires no such choice.
+
+\paragraph{Anatomy of the gain.} When the potential does win, ablating on $N{=}4$ (Figure~\ref{fig:ablationpot}) attributes the speed to the token-attached channel: folding the same rule rewards into the scalar return doubles the episodes to threshold. Annealing the shaping off after saturation protects the final ceiling (unrelaxed pressure drifts the policy toward over-compliant, bloated episodes---a mild inaction-trap tendency). The fulfillment credit is the positive signal that escapes all-fail groups; removing it leaves more dead iterations and a lower ceiling. Finally, replacing every hand-written rule with three universal meta-rules derived only from per-tool category tags (observe/mutate/verify/terminal) and the environment's error codes recovers the hand-engineered efficiency almost exactly: in well-structured environments the specification cost can be paid by metadata the tool schemas already expose.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_ablation.pdf}
+\caption{\textbf{Potential-component attribution on $N{=}4$.} Bars show episodes to threshold; annotations report converged success.}
+\label{fig:ablationpot}
+\end{figure*}
+
+\subsection{Reachability governs the ceiling, not just the speed}
+\label{app:ceiling}
+
+Sample efficiency is speed to a ceiling the chained tasks eventually reach. To ask whether a process reward can raise the \emph{ceiling}, we build a task that is hard to \emph{discover} rather than hard to compute: a \emph{silent precondition gate}, where to write a protected file the agent must first read an access-control file and request access; skip either and the write silently no-ops (reports success, does nothing). This is the bank-authentication problem of the introduction in controlled form---a required precondition an agent cannot stumble onto by trial and error and must be told---and it is where a purely reward-driven online learner would stall indefinitely. Calibration confirms the trap is total---the base model never reads the access file even when the rule is in its prompt. Then (Figure~\ref{fig:gated}) \emph{every} reward-only method (outcome, DAPO, the clean potential) fails to zero, because the fulfillment credit for reading the access file can only reward that behavior if the policy samples it, and it never does. A single rule-synthesized demonstration injected through the process channel breaks the wall to perfect, generalizing success. When the required behavior is never sampled, no on-policy reward can induce it; imitation must seed what reward then grows---the same reachability wall the SWE probe hit from the other side, and the R1-Zero (discoverable) versus R1 (demonstration cold-start) distinction in miniature.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_gated_ceiling.pdf}
+\caption{\textbf{The discovery wall on a silent-gate task.} Reward-only methods fail when the precondition is never sampled; one synthesized demonstration makes fulfillment reachable.}
+\label{fig:gated}
+\end{figure*}
+
+\subsection{Learning where the outcome is dead: real bug-fixing at zero success}
+\label{app:deadcoding}
+
+The variance account predicts that when a group is all-failing---outcome variance zero, outcome gradient dead---a process signal is the \emph{only} thing that can move the policy. We check this directly on real software repair, a domain where the path-vs-outcome gap is well documented: in a controlled industry study, AI coding agents reach high functional correctness yet score far lower---and almost at random---on reliability, maintainability, and not breaking previously working functionality~\citep{hong2025aicoding}, the engineering discipline that decides whether a patch is deployable. Here an 8B agent is far below the task's reach, which makes it an ideal test of the dead-gradient regime. We train on SWE-smith~\citep{swesmith} instances (a repo container, a hidden \texttt{FAIL\_TO\_PASS} test as the oracle), with the agent issuing bash commands to find and fix the bug; the process channel is the coding-discipline signal of \S\ref{main-sec:path} (a fulfillment credit for running tests and making a verifiable edit, a penalty for re-running a failed command or editing without testing). At this scale the agent solves essentially \emph{zero} instances under either signal, so outcome-only RL trains on an all-fail distribution throughout---the cleanest possible test of the dead-gradient regime. This is a \emph{different} signal than the progress \emph{potential} of \S\ref{main-sec:potentials}: on this same software-repair domain the test-fraction potential is vacuous (Figure~\ref{main-fig:potentials}, left), because zero tests ever pass and so no intermediate value is reached. The penalized and fulfilled behaviors here---running a test, editing a file, re-running a failed command---are always reachable, so the penalty channel carries within-group variance exactly where the potential cannot. The two software-repair results are consistent: the reachability gate closes on the potential and stays open on the penalty.
+
+The result is a sharp dissociation (Figure~\ref{fig:swetraj}, two seeds). Outcome-only leaves the trajectory \emph{flat}: productive actions per episode sit at $\approx\!1.5$ from the first iteration to the last, essentially identical across seeds ($1.5$ and $1.5$)---the dead gradient changes nothing. The process reward instead drives a steadily \emph{rising} trajectory: productive actions climb over training to $6.5$ and $11.4$ (final-3, the two seeds) and test-runs to $7.6$ and $12.9$, a four-to-tenfold increase, while the penalized behaviors fall (repeat-errors and untested edits toward zero). The agent learns to investigate, test, and edit like a disciplined engineer---from a signal available on every failed episode---exactly where the outcome reward is inert.
+
+Two honest caveats scope the claim. First, the fulfillment credit \emph{rewards} test-running and productive edits, so part of their rise is by construction; the non-circular evidence is that the \emph{penalized} behaviors (which the fulfillment credit does not touch) also fall, and that the outcome baseline is perfectly flat---the effect is the process gradient, not the task. Second, this improved discipline did \emph{not} convert to task success in our budget (both configurations remain at zero): 8B is simply too weak to close these bugs. The claim is therefore mechanistic and behavioral---the process channel produces learning, and better verifiable engineering discipline, precisely in the all-fail regime where outcome-only RL has no gradient at all---and a plausible precursor to success at capability, not a demonstration of success itself.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_swesmith_traj.pdf}
+\caption{\textbf{Process rewards improve SWE-smith trajectories at $\approx0\%$ solve} (8B; two seeds). \emph{(a)} Productive actions during training. \emph{(b)} Final-three-iteration trajectory quality.}
+\label{fig:swetraj}
+\end{figure*}
+
+
+\section{Boundaries: When the Penalized Target Is Not Verifiable}
+\label{app:boundaries}
+
+Design rule~4 (\S\ref{main-sec:design}) requires the penalized (and fulfilled) target to be reachable and \emph{un-gameable}. This appendix gives the experiments behind that rule: what happens when a penalty's target is misaligned with the outcome, and when it is a \emph{learned} proxy rather than a verifiable predicate.
+
+\subsection{An un-gameability sweep: which signals survive}
+\label{app:sweep}
+
+We construct five process signals for Lean theorem proving on miniF2F~\citep{minif2f}, spanning aligned to misaligned, pre-register each one's cheapest gaming policy, and train Qwen3-30B-A3B~\citep{qwen3} with each (three seeds, everything else fixed; Figure~\ref{fig:sweep}). Survival tracks admissibility. The \emph{penalty-free} signals reliably survive on every seed: a gameable ``any-valid-tactic'' credit, an aligned goal-progress fulfillment credit, and that credit \emph{gated on the eventual outcome} (un-gameable by construction, the most consistent survivor). The \emph{pure penalty}---an errored-tactic penalty with no fulfillment credit and no outcome reward---reliably \textbf{collapses to essentially zero on every seed}: its cheapest maximizer, avoid errors by not attempting, is precisely the \emph{inaction trap} of design rule~2, and with no positive signal to escape it the policy dies every time. This is the paper's cleanest evidence that a lone penalty cannot drive learning. The revealing case is \emph{penalty-plus-fulfillment}: across three seeds it is bimodal (collapses on two, rescued to perfect on the third), the largest variance of any configuration---adding a fulfillment credit to a misaligned penalty makes survival \emph{possible} but not reliable. The robust reading: penalty-free progress signals survive, a pure penalty reliably collapses, and outcome-gating is the most consistent survivor. Precise magnitudes remain noisy at 30B; we report the survival pattern.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_ungameability_sweep.pdf}
+\caption{\textbf{Signal survival on miniF2F} (Qwen3-30B; three seeds). \emph{(a)} Last-three-iteration success, mean $\pm$ s.d. with seed dots. \emph{(b)} Penalty-plus-fulfillment seed trajectories.}
+\label{fig:sweep}
+\end{figure*}
+
+\subsection{Task intent is not a verifiable rule}
+\label{app:intent}
+
+The hardest case for a penalty is a task whose difficulty is not procedural. On the airline customer-service domain of $\tau^2$-Bench~\citep{tau2bench}, a dual-control successor to $\tau$-bench~\citep{taubench}, the reward turns on \emph{semantic} policy adherence (authorization, refund eligibility, confirmation) rather than structural ordering, so no verifiable rule is finer than the outcome: what is missing is intent, which is the reward itself. Three tiers make this concrete (Figure~\ref{fig:tau2}). \emph{Generic} structural rules---the read-before-write hygiene that works on chained tasks---are now orthogonal to the reward and actively \emph{harm}: the cheapest way never to violate ``confirm before calling'' is to not place the risky calls at all, and the policy collapses into the inaction trap within a handful of iterations. \emph{Policy-derived procedural} rules (fetch the user id and look up the reservation before modifying it), outcome-instrumental by construction and paired with early annealing, remove the harm, because a correct modification requires the looked-up state so the fulfillment credit pulls toward the productive workflow. \emph{Verifiable semantic} rules (do not modify a basic-economy reservation; do not use a payment method absent from the profile) prune failure-bound actions and lift the best iterations nearly to outcome-only's peak. But neither aligned tier \emph{beats} outcome-only on average (Figure~\ref{fig:boundary}): verifiable rules express policy \emph{validity}, while the residual difficulty is \emph{which} permissible change this user wants---and a rule encoding that would just be the task specification. Each trajectory point is the mean native evaluator reward across that iteration's training episodes; Figure~\ref{fig:tau2}'s bars average the final five iteration-level values to summarize late behavior, and its ticks show the maximum iteration-level reward observed during training.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_tau2_collapse.pdf}
+\caption{\textbf{Rule coverage on $\tau^2$-Bench airline.} \emph{Left:} mean native evaluator reward per training iteration. \emph{Right:} final-five-iteration mean (bars) and maximum iteration-level reward (ticks).}
+\label{fig:tau2}
+\end{figure*}
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_boundary.pdf}
+\caption{\textbf{Outcome-instrumental rules help; orthogonal rules induce compliant but ineffective behavior.}}
+\label{fig:boundary}
+\end{figure*}
+
+\subsection{A learned critic relocates the hack}
+\label{app:critic}
+
+If verifiable rules cannot reach intent, why not let the policy judge itself, in the lineage of self-rewarding LMs and RLAIF~\citep{selfreward,rlaif,constitutional,llmjudge}? We use the critic as the \emph{same model} as the policy (no larger judge), so any signal is genuine on-policy self-reflection. Across two axes---whether a verifiable rule is cheaply specifiable, and whether the on-policy critic can detect the violation (Figure~\ref{fig:selfcritique})---the learned critic is a poor training reward in every quadrant. As a detector, blind self-critique flags surface-evident violations but is essentially blind to stateful-bookkeeping norms (did it read \emph{this} file before overwriting it) even when handed the rules, and the blind spot is structural (per-rule recall stays near zero as the critic scales). As a reward in the all-fail regime (Table~\ref{tab:sc-train}), a deterministic rule with identical credit structure is decisive on every seed while the self-critic---\emph{with perfect recall} against the rule oracle---is inert; a \emph{frozen} critic fails identically, isolating the cause as the critic's $\sim$6\% false-positive rate, not its non-stationarity. At the intent frontier (Table~\ref{tab:sc-tau2}) the self-critic is a useful \emph{offline} detector yet collapses as a training reward. Defining the penalized target by a learned proxy relocates the credit-assignment problem into the proxy, which the policy then games---the mechanism behind design rule~4. Verifiability is what makes the dense channel safe to optimize.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_selfcritique_2x2.pdf}
+\caption{\textbf{Rule and self-critic regimes.} Axes indicate whether a verifiable rule is specifiable and whether an on-policy critic detects the violation.}
+\label{fig:selfcritique}
+\end{figure}
+
+\begin{table*}[tbp]
+\centering
+\caption{\textbf{Deterministic rule versus same-model self-critics} in the all-fail regime (1.7B; late-training mean $\pm$ s.d. over three seeds).}
+\label{tab:sc-train}
+\small
+\begin{tabular}{lccc}
+\toprule
+process reward & detection (P/R) & violations/episode & task success \\
+\midrule
+rule penalty (deterministic) & $1.00/1.00$ & $\mathbf{0.38 \pm 0.44}$ & $\mathbf{0.33 \pm 0.47}$ \\
+self-critic, live (co-evolving) & $0.94/1.00$ & $0.94 \pm 0.05$ & $0.00$ \\
+self-critic, frozen (stationary) & $0.94/1.00$ & $0.93 \pm 0.02$ & $0.00$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.8em}
+
+\caption{\textbf{Self-critique detects intent failures but fails as a training reward} ($\tau^2$-Bench airline, Qwen3-4B).}
+\label{tab:sc-tau2}
+\small
+\begin{tabular}{lc@{\hskip 2.5em}lc}
+\toprule
+\multicolumn{2}{c}{\emph{offline: failure prediction}} & \multicolumn{2}{c}{\emph{trained as reward}} \\
+channel & F1 & channel & reward (early$\to$late) \\
+\midrule
+semantic rules & $0.23 \pm 0.06$ & outcome-only & $0.09 \to \mathbf{0.50}$ \\
+blind self-critique & $\mathbf{0.63 \pm 0.02}$ & semantic rules & $0.10 \to 0.35$ \\
+ & & blind self-critique & $0.01 \to \mathbf{0.00}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\section{Additional Main-Paper Visualizations and Systems Result}
+\label{app:additional}
+
+The following visualizations provide expanded intuition and reporting detail for the compact presentation in the main paper.
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_headline.pdf}
+\caption{\textbf{Path signals improve deployability and sample efficiency.} \emph{(a)} Path penalties eliminate violations without reducing success. \emph{(b)} A reachable progress potential accelerates learning. Curves show seed means; bands denote $\pm1$ s.d.}
+\label{fig:headline}
+\end{figure*}
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_group_rollout.pdf}
+\caption{\textbf{Path signals restore gradient on all-fail groups.} Identical outcome rewards give zero advantage; verified progress and violations create within-group reward variance.}
+\label{fig:grouprollout}
+\end{figure*}
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig_penalty_design.pdf}
+\caption{\textbf{Four requirements for effective path penalties:} a verifiable action, an outcome reward, fulfillment credit, and reachable, un-gameable compliance.}
+\label{fig:design}
+\end{figure*}
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_potential_illustration.pdf}
+\caption{\textbf{A verified progress potential in theorem proving.} Each kernel-verified reduction in remaining goals receives $+\beta$, providing variance before any rollout completes the proof.}
+\label{fig:potillus}
+\end{figure*}
+
+\begin{table*}[tbp]
+\centering
+\caption{\textbf{miniF2F aligned-potential matrix.} Mean $\pm$ s.d. over stable seeds; divergence-guard aborts are counted separately.}
+\label{tab:p0}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+scale & configuration & iters to $0.9$ & AUC$_{1{:}30}$ & final success & diverged \\
+\midrule
+4B & aligned potential (Muon) & $\mathbf{4.4 \pm 0.5}$ & $\mathbf{0.90 \pm 0.03}$ & $1.00 \pm 0.00$ & $\mathbf{0/5}$ \\
+4B & \quad + anneal & $5.3 \pm 0.5$ & $0.85 \pm 0.05$ & $0.99 \pm 0.02$ & $0/3$ \\
+4B & outcome-only (Muon) & $7.0 \pm 0.7$ & $0.87 \pm 0.02$ & $1.00 \pm 0.00$ & $1/5$ \\
+\midrule
+30B & aligned potential (Muon) & $\mathbf{5.4 \pm 1.0}$ & $\mathbf{0.90 \pm 0.02}$ & $1.00 \pm 0.00$ & $\mathbf{0/5}$ \\
+30B & outcome-only (Muon) & $8.5 \pm 0.5$ & $0.84 \pm 0.00$ & $1.00 \pm 0.00$ & $3/5$ \\
+30B & outcome-only (AdamW) & $19.2 \pm 1.9$ & $0.63 \pm 0.07$ & $0.97 \pm 0.05$ & $0/5$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[tbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/fig_verifier_bound.pdf}
+\caption{\textbf{Proof verification, not generation, limits theorem-proving throughput.}}
+\label{fig:verifier}
+\end{figure*}
+
+The theorem-proving accelerator generated each step in milliseconds but waited seconds for the CPU proof kernel, producing single-digit GPU utilization despite full memory occupancy. In such domains, throughput depends more on parallel verifier workers than on additional accelerators.
+
+\section{Setting-by-Setting Summary}
+\label{app:settings}
+
+Table~\ref{tab:settings} collects the five settings studied across the paper against the three properties the variance account cares about---does a verifiable signal finer than the outcome exist, is it un-gameable, and are its intermediate values reachable---together with the observed outcome. Help appears only when a reachable, un-gameable signal is available; a penalty on always-sampled bad actions satisfies this on every row where it applies, while a progress potential does so only where partial progress is reachable.
+
+\begin{table*}[tbp]
+\centering
+\caption{\textbf{Five settings evaluated against the variance account.} Dense signals help when they are finer than the outcome, un-gameable, and reachable.}
+\label{tab:settings}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{2.9cm}p{2.0cm}cccp{1.6cm}p{2.7cm}@{}}
+\toprule
+\textbf{Setting} & \textbf{Domain / model} & \textbf{Finer $\Phi$?} & \textbf{Un-game?} & \textbf{Reach?} & \textbf{Verdict} & \textbf{Observed} \\
+\midrule
+Theorem proving (progress) & Lean miniF2F 30B, synth.\ 4B & \cmark & \cmark & \cmark & \textbf{help} & dead updates $\to 0$, dense gradient \\
+System admin (harm) & TerminalBench 4B & \cmark & \cmark & \cmark & \textbf{help} (harm axis) & $\sim$6$\times$ fewer violations, equal success \\
+Lean signal sweep (controlled) & miniF2F 30B & varies & \textbf{varies} & \cmark & per configuration & pure penalty dies, penalty-free survive \\
+Customer service (intent) & $\tau^2$-Bench airline 4B & \xmark & --- & --- & \textbf{no help} & rules match, never beat outcome \\
+Software repair & SWE-bench 30B & 1/3 only & --- & \xmark & \textbf{no help} & $0\%$ solve, all rollouts $\Phi{=}0$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\bibliography{reference}
+
+\end{document}

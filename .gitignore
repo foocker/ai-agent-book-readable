@@ -7,3 +7,15 @@ web/test-results/
 *.log
 .DS_Store
 Thumbs.db
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.local
+*.egg-info/
+/.experiment-checks/
+/build/
+/dist/
+node_modules/
+.cache/

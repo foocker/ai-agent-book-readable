@@ -7,6 +7,7 @@ import { load } from 'cheerio';
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
 const origin = 'https://foocker.github.io';
+const repositoryRoot = path.resolve(root, '../..');
 const errors = [];
 async function walk(directory) {
   const files = [];
@@ -39,6 +40,11 @@ for (const [file, $] of parsed) {
     const raw = $(element).attr('href') || $(element).attr('src');
     if (!raw || /^(mailto:|tel:|data:|javascript:)/.test(raw)) continue;
     const target = new URL(raw, context);
+    const sourcePrefix = '/foocker/ai-agent-book-readable/blob/main/';
+    if (target.origin === 'https://github.com' && target.pathname.startsWith(sourcePrefix)) {
+      const source = path.join(repositoryRoot, decodeURIComponent(target.pathname.slice(sourcePrefix.length)));
+      try { await stat(source); } catch { errors.push(`${route}: missing repository source ${raw}`); }
+    }
     if (target.origin !== origin) continue;
     if (!target.pathname.startsWith(base)) { errors.push(`${route}: link escaped base ${raw}`); continue; }
     const local = path.join(root, decodeURIComponent(target.pathname.slice(base.length)));
