@@ -1,0 +1,56 @@
+---
+import '../styles/site.css';
+import 'katex/dist/katex.min.css';
+import Icon from '../components/Icon.astro';
+import BookNav from '../components/BookNav.astro';
+import { repo, url, type BookDocument } from '../lib/book';
+interface Props { current?: BookDocument; title?: string; description?: string }
+const { current, title = current?.title || 'AI Agent 可读版', description = current?.description || '保留定义、例子与实验，读懂 AI Agent 的构建与实践。' } = Astro.props;
+const pageTitle = title === 'AI Agent 可读版' ? title : `${title} · AI Agent 可读版`;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f6f1" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="book" />
+    {Astro.url.pathname.includes('/404') ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <title>{pageTitle}</title>
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('readable-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = theme;
+        const size = Number(localStorage.getItem('readable-size'));
+        if (size >= 16 && size <= 24) document.documentElement.style.setProperty('--reading-size', size + 'px');
+      } catch {}
+    </script>
+  </head>
+  <body data-document={current?.id || 'home'} data-document-title={current?.title}>
+    <a class="skip-link" href="#main-content">跳到正文</a>
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+    <header class="site-header" data-pagefind-ignore>
+      <div class="header-inner">
+        <button class="icon-button mobile-menu-button" data-open-menu aria-label="打开全书目录"><Icon name="menu" /></button>
+        <a class="brand" href={url()} aria-label="AI Agent 可读版首页"><span class="brand-mark"><Icon name="book" size={22} /></span><span>AI Agent</span><span class="brand-edition">可读版</span></a>
+        <div class="header-actions">
+          <button class="search-trigger" data-open-search aria-label="搜索全书"><Icon name="search" size={18} /><span>搜索全书</span><kbd>Ctrl K</kbd></button>
+          <button class="icon-button" data-theme-toggle aria-label="切换深色模式" title="切换主题"><Icon name="moon" class="moon-icon" /><Icon name="sun" class="sun-icon" /></button>
+          <a class="icon-button github-link" href={repo} aria-label="在 GitHub 查看本书" title="GitHub"><Icon name="github" /></a>
+        </div>
+      </div>
+    </header>
+    <slot />
+    <footer class="site-footer" data-pagefind-ignore><span>AI Agent 可读版</span><p>基于原稿删节整理 · <a href={url('about/')}>编订说明</a> · <a href={`${repo}/blob/main/LICENSE`}>Apache-2.0</a></p><a href={repo}>在 GitHub 阅读与改进 <Icon name="external" size={14} /></a></footer>
+
+    <dialog id="book-menu" class="menu-dialog" aria-label="全书目录"><div class="dialog-top"><span>AI Agent · 可读版</span><button class="icon-button" data-close-dialog aria-label="关闭全书目录"><Icon name="close" /></button></div><BookNav current={current?.id} /></dialog>
+    <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title"><div class="dialog-top"><h2 id="search-title">搜索全书</h2><button class="icon-button" data-close-dialog aria-label="关闭搜索"><Icon name="close" /></button></div><div class="search-input-row"><Icon name="search" /><input id="search-input" type="search" placeholder="输入概念、问题或关键词…" aria-label="搜索关键词" autocomplete="off" /></div><p id="search-status" class="search-status" role="status">搜索章节、定义、例子和实验</p><ol id="search-results"></ol><p class="dialog-hint">输入关键词开始搜索 <kbd>Esc</kbd> 关闭</p></dialog>
+    <dialog id="figure-dialog" class="figure-dialog" aria-labelledby="figure-title"><div class="dialog-top"><p id="figure-title"></p><div class="figure-actions"><button data-zoom="out" aria-label="缩小图片">−</button><button data-zoom="fit">适应窗口</button><button data-zoom="in" aria-label="放大图片">+</button><button class="icon-button" data-close-dialog aria-label="关闭图片"><Icon name="close" /></button></div></div><div class="figure-stage"><img alt="" /></div></dialog>
+    <script>import '../scripts/reader';</script>
+  </body>
+</html>

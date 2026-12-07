@@ -1,0 +1,20 @@
+---
+import { documents, url } from '../lib/book';
+const { current = '' } = Astro.props;
+---
+<nav class="book-nav" aria-label="全书章节">
+  <a class="nav-home" href={url()}>阅读首页 <span aria-hidden="true">↗</span></a>
+  <p class="nav-label">全书目录</p>
+  <ol>
+    {documents.filter((doc) => !['experiments', 'about'].includes(doc.id)).map((doc) => (
+      <li><a href={doc.href} aria-current={doc.id === current ? 'page' : undefined}>
+        <span class="nav-number">{doc.number ? String(doc.number).padStart(2, '0') : '·'}</span>
+        <span>{doc.title}</span>
+      </a></li>
+    ))}
+  </ol>
+  <div class="nav-extras">
+    {documents.filter((doc) => ['experiments', 'about'].includes(doc.id)).map((doc) => <a href={doc.href} aria-current={doc.id === current ? 'page' : undefined}>{doc.title}<span aria-hidden="true">↗</span></a>)}
+  </div>
+  <p class="nav-footnote">从定义出发，用例子理解，<br />让实验给出证据。</p>
+</nav>

@@ -2,6 +2,8 @@
 
 AI Agent 可读精简版。
 
+**[打开 Astro 在线阅读器](https://foocker.github.io/ai-agent-book-readable/)** · [本地运行与构建](web/README.md)
+
 根据 [原稿 book](https://github.com/bojieli/ai-agent-book/tree/2290708c011a17436af18dd67487747952c240f7/book) 删节整理，以原文的定义、解释和例子为主体，合并重复讲解，删去旁支案例与扩展讨论。十章顺序保留，图表和实验沿用原编号，方便查找配套代码。
 
 从 [前言](introduction.md) 开始阅读；需要动手时查看 [实验索引](实验索引.md)。本次删节范围见 [编订说明](编订说明.md)。

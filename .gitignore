@@ -1,0 +1,9 @@
+web/node_modules/
+web/dist/
+web/.astro/
+web/public/images/
+web/playwright-report/
+web/test-results/
+*.log
+.DS_Store
+Thumbs.db
