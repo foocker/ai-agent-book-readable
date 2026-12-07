@@ -1,4 +1,4 @@
-"""Verify the selected experiment sources and fixed external snapshots offline."""
+"""Verify the five optional experiments and their retained source/evidence files offline."""
 from __future__ import annotations
 
 import argparse
@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--hashes', action='store_true', help='Verify all imported files against their retained SHA-256 hashes')
-    parser.add_argument('--experiment', help='Verify one experiment, such as 8-11')
+    parser.add_argument('--experiment', help='Verify one experiment, such as 3-5')
     args = parser.parse_args()
     manifest = json.loads((ROOT / 'experiments.json').read_text(encoding='utf-8'))
     selected = [e for e in manifest['experiments'] if not args.experiment or e['number'] == args.experiment]

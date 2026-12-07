@@ -5,17 +5,8 @@
   },
   "experiments": [
     {
-      "number": "1-1",
-      "title": "★★：上下文的关键作用",
-      "directory": "chapter1/context",
-      "guide": "chapter1/context/README.md",
-      "sources": [
-        "chapter1/context"
-      ]
-    },
-    {
       "number": "2-1",
-      "title": "★：本地 LLM 服务部署与工具调用",
+      "title": "最小 Agent 工具调用（可选）",
       "directory": "chapter2/local_llm_serving",
       "guide": "chapter2/local_llm_serving/README.md",
       "sources": [
@@ -23,66 +14,8 @@
       ]
     },
     {
-      "number": "2-3",
-      "title": "★★：上下文管理方式的对照",
-      "directory": "chapter2/kv-cache",
-      "guide": "chapter2/kv-cache/README.md",
-      "sources": [
-        "chapter2/kv-cache"
-      ]
-    },
-    {
-      "number": "2-5",
-      "title": "★★：提示注入攻防实验",
-      "directory": "chapter2/prompt-injection",
-      "guide": "chapter2/prompt-injection/README.md",
-      "sources": [
-        "chapter2/prompt-injection"
-      ]
-    },
-    {
-      "number": "2-8",
-      "title": "★★：通过注意力可视化观察 Agent 状态栏的效果",
-      "directory": "chapter2/attention_visualization",
-      "guide": "chapter2/attention_visualization/README.md",
-      "sources": [
-        "chapter2/attention_visualization"
-      ]
-    },
-    {
-      "number": "3-1",
-      "title": "★：用三层次框架评估记忆系统",
-      "directory": "chapter3/user-memory",
-      "guide": "chapter3/user-memory/README.md",
-      "sources": [
-        "chapter3/user-memory",
-        "chapter3/user-memory-evaluation"
-      ]
-    },
-    {
-      "number": "3-2",
-      "title": "★★：四种记忆格式的对比",
-      "directory": "chapter3/user-memory",
-      "guide": "chapter3/user-memory/README.md",
-      "sources": [
-        "chapter3/user-memory",
-        "chapter3/user-memory-evaluation",
-        "chapter3/mem0",
-        "chapter3/memobase"
-      ]
-    },
-    {
-      "number": "3-3",
-      "title": "★★：基于本地模型的日志脱敏",
-      "directory": "chapter3/log-sanitization",
-      "guide": "chapter3/log-sanitization/README.md",
-      "sources": [
-        "chapter3/log-sanitization"
-      ]
-    },
-    {
       "number": "3-5",
-      "title": "★★：从零实现 BM25 搜索引擎",
+      "title": "从零实现 BM25 搜索引擎（可选）",
       "directory": "chapter3/sparse-embedding",
       "guide": "chapter3/sparse-embedding/README.md",
       "sources": [
@@ -90,252 +23,8 @@
       ]
     },
     {
-      "number": "3-6",
-      "title": "★★：比较稀疏、稠密、融合与重排序",
-      "directory": "chapter3/retrieval-pipeline",
-      "guide": "chapter3/retrieval-pipeline/README.md",
-      "sources": [
-        "chapter3/retrieval-pipeline"
-      ]
-    },
-    {
-      "number": "3-8",
-      "title": "★★：比较单次检索与多轮检索",
-      "directory": "chapter3/agentic-rag",
-      "guide": "chapter3/agentic-rag/README.md",
-      "sources": [
-        "chapter3/agentic-rag"
-      ]
-    },
-    {
-      "number": "4-1",
-      "title": "★★★：主动工具发现",
-      "directory": "chapter4/active-tool-discovery",
-      "guide": "chapter4/active-tool-discovery/README.md",
-      "sources": [
-        "chapter4/active-tool-discovery"
-      ]
-    },
-    {
-      "number": "4-4",
-      "title": "★★：执行工具 MCP 服务器",
-      "directory": "chapter4/execution-tools",
-      "guide": "chapter4/execution-tools/README.md",
-      "sources": [
-        "chapter4/execution-tools"
-      ]
-    },
-    {
-      "number": "5-1",
-      "title": "★★★：跨厂商的轨迹接管",
-      "directory": "chapter5/provider-failover",
-      "guide": "chapter5/provider-failover/README.md",
-      "sources": [
-        "chapter5/provider-failover"
-      ]
-    },
-    {
-      "number": "5-3",
-      "title": "★★：用代码辅助数学解题",
-      "directory": "chapter5/code-for-math",
-      "guide": "chapter5/code-for-math/README.md",
-      "sources": [
-        "chapter5/code-for-math"
-      ]
-    },
-    {
-      "number": "5-6",
-      "title": "★★：基于论文的 PPT 自动生成",
-      "directory": "chapter5/paper-to-ppt",
-      "guide": "chapter5/paper-to-ppt/README.md",
-      "sources": [
-        "chapter5/paper-to-ppt"
-      ]
-    },
-    {
-      "number": "5-17",
-      "title": "★★：在沙盒中修改表格，再另存一份",
-      "directory": "chapter5/local-spreadsheet-sandbox",
-      "guide": "chapter5/local-spreadsheet-sandbox/README.md",
-      "sources": [
-        "chapter5/local-spreadsheet-sandbox"
-      ]
-    },
-    {
-      "number": "6-1",
-      "title": "★★★：事件驱动的邮件处理 Agent",
-      "directory": "chapter6/agent-with-event-trigger",
-      "guide": "chapter6/agent-with-event-trigger/README.md",
-      "sources": [
-        "chapter6/agent-with-event-trigger"
-      ]
-    },
-    {
-      "number": "6-4",
-      "title": "★：构建传统语音 Agent",
-      "directory": "chapter6/live-audio",
-      "guide": "chapter6/live-audio/README.md",
-      "sources": [
-        "chapter6/live-audio"
-      ]
-    },
-    {
-      "number": "6-6",
-      "title": "★★：本地运行 MiniCPM-o 4.5，对比端到端与自级联",
-      "directory": "chapter6/end-to-end-speech",
-      "guide": "chapter6/end-to-end-speech/README.md",
-      "sources": [
-        "chapter6/end-to-end-speech"
-      ]
-    },
-    {
-      "number": "6-9",
-      "title": "★：运行 Anthropic Computer Use 参考实现",
-      "directory": "chapter6/claude-computer-use-native",
-      "guide": "chapter6/claude-computer-use-native/README.md",
-      "sources": [
-        "chapter6/claude-computer-use-native",
-        "chapter6/claude-computer-use-native/upstream"
-      ]
-    },
-    {
-      "number": "6-10",
-      "title": "★：使用 browser-use 实现自动浏览器操作",
-      "directory": "chapter6/computer-use-open-model",
-      "guide": "chapter6/computer-use-open-model/README.md",
-      "sources": [
-        "chapter6/computer-use-open-model"
-      ]
-    },
-    {
-      "number": "6-11",
-      "title": "★：真机遥操作 XLeRobot 整理桌面",
-      "directory": "chapter6/xlerobot-teleoperation",
-      "guide": "chapter6/xlerobot-teleoperation/README.md",
-      "sources": [
-        "chapter6/xlerobot-teleoperation",
-        "chapter6/xlerobot-teleoperation/upstream"
-      ]
-    },
-    {
-      "number": "6-12",
-      "title": "★：在模拟器中建立同任务的理想控制基线",
-      "directory": "chapter6/xlerobot-teleoperation",
-      "guide": "chapter6/xlerobot-teleoperation/README.md",
-      "sources": [
-        "chapter6/xlerobot-teleoperation"
-      ]
-    },
-    {
-      "number": "6-15",
-      "title": "★★★：同一桌面任务的 RGB 跨环境测试",
-      "directory": "chapter6/rgb-sim2real-grasping",
-      "guide": "chapter6/rgb-sim2real-grasping/README.md",
-      "sources": [
-        "chapter6/rgb-sim2real-grasping"
-      ]
-    },
-    {
-      "number": "7-1",
-      "title": "★：运行 τ²-bench 并对比 τ-bench 的演进",
-      "directory": "chapter7/tau2-bench-eval",
-      "guide": "chapter7/tau2-bench-eval/README.md",
-      "sources": [
-        "chapter7/tau2-bench-eval",
-        "chapter7/tau2-bench"
-      ]
-    },
-    {
-      "number": "7-3",
-      "title": "★★：构建基于 Rubric 的用户记忆评估系统",
-      "directory": "chapter3/user-memory-evaluation",
-      "guide": "chapter3/user-memory-evaluation/README.md",
-      "sources": [
-        "chapter3/user-memory-evaluation"
-      ]
-    },
-    {
-      "number": "7-6",
-      "title": "★★：对 AndroidWorld 失败轨迹做失败归因",
-      "directory": "chapter7/android-world/failure-attribution",
-      "guide": "chapter7/android-world/failure-attribution/README.md",
-      "sources": [
-        "chapter7/android-world/failure-attribution",
-        "chapter7/android-world/t3a.md",
-        "chapter7/android-world/t3a_failed.md"
-      ]
-    },
-    {
-      "number": "7-10",
-      "title": "★：Agent 任务的端到端成本分析",
-      "directory": "chapter7/agent-cost-analysis",
-      "guide": "chapter7/agent-cost-analysis/README.md",
-      "sources": [
-        "chapter7/agent-cost-analysis"
-      ]
-    },
-    {
-      "number": "8-8",
-      "title": "★★：Prompt 蒸馏——以更小开销复现可用能力",
-      "directory": "chapter8/prompt-distillation",
-      "guide": "chapter8/prompt-distillation/README.md",
-      "sources": [
-        "chapter8/prompt-distillation"
-      ]
-    },
-    {
-      "number": "8-11",
-      "title": "★★：GeneralPoints——单轮 RL 的 “记忆与泛化” 对照",
-      "directory": "chapter8/SFTvsRL",
-      "guide": "chapter8/generalpoints/README.md",
-      "sources": [
-        "chapter8/SFTvsRL"
-      ]
-    },
-    {
-      "number": "8-12",
-      "title": "★★★：V-IRL-VL——多轮视觉导航",
-      "directory": "chapter8/SpatialReasoning",
-      "guide": "chapter8/SpatialReasoning/README.md",
-      "sources": [
-        "chapter8/SpatialReasoning",
-        "chapter8/SFTvsRL"
-      ]
-    },
-    {
-      "number": "8-13",
-      "title": "★★★：SimpleVLA-RL——结果奖励下的开放探索 `[扩展实验]`",
-      "directory": "chapter8/SimpleVLA-RL",
-      "guide": "chapter8/SimpleVLA-RL/README.md",
-      "sources": [
-        "chapter8/SimpleVLA-RL",
-        "chapter8/SimpleVLA-RL/SimpleVLA-RL"
-      ]
-    },
-    {
-      "number": "8-14",
-      "title": "★★★：ReTool——代码解释器增强数学解题",
-      "directory": "chapter8/retool",
-      "guide": "chapter8/retool/README.md",
-      "sources": [
-        "chapter8/retool",
-        "chapter8/verl",
-        "chapter8/SandboxFusion"
-      ]
-    },
-    {
-      "number": "8-16",
-      "title": "★★★：RLVP——奖励结果、惩罚路径",
-      "directory": "chapter8/RLVP",
-      "guide": "chapter8/RLVP/README.md",
-      "sources": [
-        "chapter8/RLVP",
-        "chapter8/RLVP/rlvp"
-      ]
-    },
-    {
       "number": "9-1",
-      "title": "★★：为客服 Agent 构建轨迹验证器",
+      "title": "为客服 Agent 构建轨迹验证器（可选）",
       "directory": "chapter9/trajectory-verifier",
       "guide": "chapter9/trajectory-verifier/README.md",
       "sources": [
@@ -343,27 +32,8 @@
       ]
     },
     {
-      "number": "9-2",
-      "title": "★★：从 τ²-bench 失败轨迹提炼转接与工具使用规则",
-      "directory": "chapter9/tau2-escalation-experience",
-      "guide": "chapter9/tau2-escalation-experience/README.md",
-      "sources": [
-        "chapter9/tau2-escalation-experience",
-        "chapter7/tau2-bench"
-      ]
-    },
-    {
-      "number": "9-5",
-      "title": "★★★：从浏览器轨迹生成可验证工作流",
-      "directory": "chapter9/browser-use-rpa",
-      "guide": "chapter9/browser-use-rpa/README.md",
-      "sources": [
-        "chapter9/browser-use-rpa"
-      ]
-    },
-    {
       "number": "9-9",
-      "title": "★★★：评估 Agent 是否在持续进化",
+      "title": "评估 Agent 是否在持续进化（可选）",
       "directory": "chapter9/self-evolution-eval",
       "guide": "chapter9/self-evolution-eval/README.md",
       "sources": [
@@ -372,7 +42,7 @@
     },
     {
       "number": "10-2",
-      "title": "★★：书籍翻译 Agent",
+      "title": "书籍翻译 Agent（可选）",
       "directory": "chapter10/book-translation",
       "guide": "chapter10/book-translation/README.md",
       "sources": [
@@ -386,90 +56,5 @@
     "uv.lock",
     ".env.example"
   ],
-  "upstreams": [
-    {
-      "repository": "git@github.com:bojieli/SFTvsRL.git",
-      "revision": "fef0a4a3367260a0934be1e40b01e4021698e023",
-      "directory": "chapter8/SFTvsRL",
-      "experiments": [
-        "8-11",
-        "8-12"
-      ],
-      "scope": "Tracked snapshot, except upstream CI workflows"
-    },
-    {
-      "repository": "git@github.com:19PINE-AI/rlvp.git",
-      "revision": "1ad30bc7e338911fb733739393d92c420f4d8bee",
-      "directory": "chapter8/RLVP/rlvp",
-      "experiments": [
-        "8-16"
-      ],
-      "scope": "Tracked snapshot, except upstream CI workflows"
-    },
-    {
-      "repository": "git@github.com:bojieli/verl.git",
-      "revision": "1593fc3a8cf894debdc3dece2a23ed739c282789",
-      "directory": "chapter8/verl",
-      "experiments": [
-        "8-14"
-      ],
-      "scope": "Tracked snapshot, except upstream CI workflows"
-    },
-    {
-      "repository": "git@github.com:bojieli/SandboxFusion.git",
-      "revision": "4a0d573ebd64c98234c190a9d1d49e4276199a0c",
-      "directory": "chapter8/SandboxFusion",
-      "experiments": [
-        "8-14"
-      ],
-      "scope": "Tracked snapshot, except upstream CI workflows"
-    },
-    {
-      "repository": "git@github.com:sierra-research/tau2-bench.git",
-      "revision": "8d005b0e5b9e4af0bc055886fa7f95fc86d1710e",
-      "directory": "chapter7/tau2-bench",
-      "experiments": [
-        "7-1",
-        "9-2"
-      ],
-      "scope": "Code, tasks, configurations and tests; upstream leaderboard and historical result dumps omitted"
-    },
-    {
-      "repository": "git@github.com:anthropics/claude-quickstarts.git",
-      "revision": "9bcc95e316e5ef6542b4c9d0469f4078829eead5",
-      "directory": "chapter6/claude-computer-use-native/upstream",
-      "experiments": [
-        "6-9"
-      ],
-      "scope": [
-        "computer-use-demo",
-        "LICENSE",
-        "pyproject.toml",
-        "README.md"
-      ]
-    },
-    {
-      "repository": "git@github.com:PRIME-RL/SimpleVLA-RL.git",
-      "revision": "7c51662df27b586f9e8a1ab35fcf849f2b8852f9",
-      "directory": "chapter8/SimpleVLA-RL/SimpleVLA-RL",
-      "experiments": [
-        "8-13"
-      ],
-      "scope": "Tracked snapshot, except upstream CI workflows"
-    },
-    {
-      "repository": "git@github.com:Vector-Wangel/XLeRobot.git",
-      "revision": "3d14695e40c9c68229c0aacffca6053c75cd3eb6",
-      "directory": "chapter6/xlerobot-teleoperation/upstream",
-      "experiments": [
-        "6-11"
-      ],
-      "scope": [
-        "software",
-        "docs/en/source/software/getting_started/XLeRobot_teleop.md",
-        "LICENSE",
-        "README.md"
-      ]
-    }
-  ]
+  "upstreams": []
 }

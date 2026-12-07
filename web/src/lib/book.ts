@@ -17,7 +17,7 @@ const definitions = [
   ['chapter9', 'chapter9.md', 'Agent 的持续进化', '把运行经验转化成经过验证、可以复用的改进。'],
   ['chapter10', 'chapter10.md', '多 Agent 协作', '分配任务、交接信息，让多个成员共同完成工作。'],
   ['afterword', 'afterword.md', '后记', '回到任务、行动与验证'],
-  ['experiments', '实验索引.md', '实验索引', '40 项实验与复现说明'],
+  ['experiments', '实验索引.md', '实验索引', '5 个可选实验与离线入口'],
   ['about', '编订说明.md', '关于本版', '来源、删节范围与编订说明'],
 ] as const;
 

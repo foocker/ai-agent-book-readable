@@ -24,18 +24,14 @@ jobs:
       - name: Verify selected experiment sources and evidence
         run: python scripts/verify_experiments.py --hashes
       - name: Install lightweight offline test dependencies
-        run: python -m pip install -e . pytest pytest-asyncio httpx rich tiktoken pyyaml matplotlib
+        run: python -m pip install -e '.[dev]'
       - run: python -m pytest -q tests
-      - run: python -m pytest -q test_campaign.py
-        working-directory: chapter2/prompt-injection
-      - run: python -m pytest -q test_exact_experiment.py test_selection_ablation.py
-        working-directory: chapter4/active-tool-discovery
+      - run: python -m pytest -q
+        working-directory: chapter9/trajectory-verifier
       - run: python -m pytest -q test_longitudinal.py test_campaign_statistics.py test_null_rubric_dimension.py
         working-directory: chapter9/self-evolution-eval
       - run: python -m pytest -q test_official_experiment.py
         working-directory: chapter10/book-translation
-      - run: python tests/test_rules.py
-        working-directory: chapter8/RLVP/rlvp
 
   build:
     runs-on: ubuntu-latest
