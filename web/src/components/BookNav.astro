@@ -1,12 +1,17 @@
 ---
-import { documents, url } from '../lib/book';
+import { documents, courseUnits, url } from '../lib/book';
 const { current = '' } = Astro.props;
+const bookDocs = documents.filter((doc) => doc.section === 'book');
+const mainDocs = bookDocs.filter((doc) => !['experiments', 'about'].includes(doc.id));
+const extras = bookDocs.filter((doc) => ['experiments', 'about'].includes(doc.id));
+const courseDocs = documents.filter((doc) => doc.section === 'course');
+const pagesOf = (unitId: string) => courseDocs.filter((doc) => doc.unit?.id === unitId);
 ---
 <nav class="book-nav" aria-label="全书章节">
   <a class="nav-home" href={url()}>阅读首页 <span aria-hidden="true">↗</span></a>
   <p class="nav-label">全书目录</p>
   <ol>
-    {documents.filter((doc) => !['experiments', 'about'].includes(doc.id)).map((doc) => (
+    {mainDocs.map((doc) => (
       <li><a href={doc.href} aria-current={doc.id === current ? 'page' : undefined}>
         <span class="nav-number">{doc.number ? String(doc.number).padStart(2, '0') : '·'}</span>
         <span>{doc.title}</span>
@@ -14,7 +19,23 @@ const { current = '' } = Astro.props;
     ))}
   </ol>
   <div class="nav-extras">
-    {documents.filter((doc) => ['experiments', 'about'].includes(doc.id)).map((doc) => <a href={doc.href} aria-current={doc.id === current ? 'page' : undefined}>{doc.title}<span aria-hidden="true">↗</span></a>)}
+    {extras.map((doc) => <a href={doc.href} aria-current={doc.id === current ? 'page' : undefined}>{doc.title}<span aria-hidden="true">↗</span></a>)}
+  </div>
+  <div class="nav-course">
+    <p class="nav-label">课程译文</p>
+    {courseUnits.map((unit) => (
+      <div class="nav-group">
+        <p class="nav-group-title">{unit.title}</p>
+        <ol>
+          {pagesOf(unit.id).map((doc, i) => (
+            <li><a href={doc.href} aria-current={doc.id === current ? 'page' : undefined}>
+              <span class="nav-number">{String(i + 1).padStart(2, '0')}</span>
+              <span>{doc.title}</span>
+            </a></li>
+          ))}
+        </ol>
+      </div>
+    ))}
   </div>
   <p class="nav-footnote">从定义出发，用例子理解，<br />让实验给出证据。</p>
 </nav>

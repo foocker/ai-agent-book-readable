@@ -12,16 +12,20 @@ const headings = current.source.getHeadings().filter((h) => (h.depth === 2 || h.
 const index = documents.findIndex((doc) => doc.id === current.id);
 const previous = documents[index - 1];
 const next = documents[index + 1];
+const eyebrow = current.section === 'course'
+  ? `课程译文 · ${current.unit.title}`
+  : current.number ? `第 ${String(current.number).padStart(2, '0')} 章` : current.id === 'experiments' ? '动手实践' : 'AI AGENT / 可读版';
+const sourceHref = `${repo}/blob/main/${current.file.split('/').map(encodeURIComponent).join('/')}`;
 ---
 <Layout current={current}>
   <div class="reader-layout">
     <aside class="book-sidebar" data-pagefind-ignore><BookNav current={current.id} /></aside>
     <main id="main-content" class="reader-main">
-      <div class="reader-utility" data-pagefind-ignore><a href={url()}>首页 <span aria-hidden="true">/</span> {current.number ? '阅读全书' : current.title}</a><div class="text-size-controls" aria-label="调整正文字号"><button data-font-size="-1" aria-label="减小正文字号" title="减小字号">A−</button><button data-font-size="0" aria-label="重置正文字号" title="重置字号"><span data-font-label>18</span></button><button data-font-size="1" aria-label="增大正文字号" title="增大字号">A+</button></div></div>
+      <div class="reader-utility" data-pagefind-ignore><a href={url()}>首页 <span aria-hidden="true">/</span> {current.section === 'course' ? current.unit.title : current.number ? '阅读全书' : current.title}</a><div class="text-size-controls" aria-label="调整正文字号"><button data-font-size="-1" aria-label="减小正文字号" title="减小字号">A−</button><button data-font-size="0" aria-label="重置正文字号" title="重置字号"><span data-font-label>18</span></button><button data-font-size="1" aria-label="增大正文字号" title="增大字号">A+</button></div></div>
       {headings.length > 0 && <details class="mobile-toc" data-pagefind-ignore><summary>本页目录 <span aria-hidden="true">⌄</span></summary><Toc headings={headings} /></details>}
       <button class="resume-banner" data-resume-position hidden></button>
       <article data-pagefind-body>
-        <header class="article-header"><p class="eyebrow">{current.number ? `第 ${String(current.number).padStart(2, '0')} 章` : current.id === 'experiments' ? '动手实践' : 'AI AGENT / 可读版'}</p><h1 data-pagefind-meta="title">{current.title}</h1><div class="article-meta"><span>约 {current.minutes} 分钟阅读</span><span aria-hidden="true">·</span><a href={`${repo}/blob/main/${encodeURIComponent(current.file)}`} data-pagefind-ignore>查看 Markdown <Icon name="external" size={12} /></a></div></header>
+        <header class="article-header"><p class="eyebrow">{eyebrow}</p><h1 data-pagefind-meta="title">{current.title}</h1><div class="article-meta"><span>约 {current.minutes} 分钟阅读</span><span aria-hidden="true">·</span><a href={sourceHref} data-pagefind-ignore>查看 Markdown <Icon name="external" size={12} /></a></div></header>
         <div class="prose"><Content /></div>
       </article>
       <nav class="chapter-pagination" aria-label="上一篇与下一篇" data-pagefind-ignore>{previous ? <a href={previous.href}><Icon name="left" size={18} /><span><small>上一篇</small><strong>{previous.title}</strong></span></a> : <a href={url()}><Icon name="left" size={18} /><span><small>返回</small><strong>阅读首页</strong></span></a>}{next && <a class="next-chapter" href={next.href}><span><small>下一篇</small><strong>{next.title}</strong></span><Icon name="arrow" size={18} /></a>}</nav>

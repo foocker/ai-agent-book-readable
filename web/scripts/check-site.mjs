@@ -19,7 +19,7 @@ async function walk(directory) {
   return files;
 }
 const files = await walk(root);
-assert.equal(files.length, 16, 'Homepage, 14 reader documents and 404 must build');
+assert.equal(files.length, 38, 'Homepage, 36 reader documents (14 book + 22 course) and 404 must build');
 const parsed = new Map();
 for (const file of files) parsed.set(file, load(await readFile(file, 'utf8')));
 let links = 0;

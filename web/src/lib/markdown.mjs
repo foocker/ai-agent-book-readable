@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { posix } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Adapted from bojieli/ai-agent-book's web reader (Apache-2.0).
 // Only the rendered view changes; the source Markdown and SVGs stay untouched.
@@ -6,8 +8,16 @@ export function readableMarkdown({ base = '/' } = {}) {
   const prefix = '/' + base.split('/').filter(Boolean).join('/');
   const path = (value) => (prefix === '/' ? '/' : prefix + '/') + value;
   const routes = { 'README.md': '', '实验索引.md': 'experiments/', '编订说明.md': 'about/' };
+  const repository = 'https://github.com/foocker/ai-agent-book-readable';
+  const root = fileURLToPath(new URL('../../../', import.meta.url)).replaceAll('\\', '/').replace(/\/$/, '');
   return (tree, file) => {
     if (tree.children[0]?.type === 'heading' && tree.children[0].depth === 1) tree.children.shift();
+    // 课程译文放在 hf-training-agents/<unit>/ 下，相对链接要相对当前文件解析。
+    const source = String(file.path || file.history?.[0] || '').replaceAll('\\', '/');
+    const relative = source.startsWith(root + '/') ? source.slice(root.length + 1) : source;
+    const directory = relative.includes('/') ? relative.slice(0, relative.lastIndexOf('/')) : '';
+    const resolve = (name) => (name.startsWith('.') || directory ? posix.normalize(posix.join(directory, name)) : name);
+
     const walk = (node) => {
       if (node.type === 'heading') {
         const last = node.children?.at(-1);
@@ -36,11 +46,16 @@ export function readableMarkdown({ base = '/' } = {}) {
         node.data = { ...node.data, hProperties: { ...node.data?.hProperties, loading: 'lazy', decoding: 'async', ...(dimensions ? { width: Number(dimensions[1]), height: Number(dimensions[2]) } : {}) } };
       }
       if (node.type === 'link' && !/^(?:[a-z][a-z\d+.-]*:|#|\/)/i.test(node.url)) {
-        const [name, fragment] = node.url.split('#');
-        if (name in routes) node.url = path(routes[name]) + (fragment ? '#' + fragment : '');
-        else if (/^(chapter\d+|introduction|afterword)\.md$/.test(name)) node.url = path(name.replace('.md', '/')) + (fragment ? '#' + fragment : '');
+        const [raw, fragment] = node.url.split('#');
+        const name = resolve(raw);
+        const suffix = fragment ? '#' + fragment : '';
+        const course = name.match(/^hf-training-agents\/(unit\d+)\/([\w-]+)\.md$/);
+        if (course) node.url = path(`course/${course[1]}/${course[2]}/`) + suffix;
+        else if (name.startsWith('hf-training-agents/')) node.url = `${repository}/blob/main/${name.split('/').map(encodeURIComponent).join('/')}` + suffix;
+        else if (name in routes) node.url = path(routes[name]) + suffix;
+        else if (/^(chapter\d+|introduction|afterword)\.md$/.test(name)) node.url = path(name.replace('.md', '/')) + suffix;
         else if (name === 'LICENSE') node.url = 'https://github.com/foocker/ai-agent-book-readable/blob/main/LICENSE';
-        else if (/^(?:chapter\d+\/|scripts\/|EXPERIMENTS\.md$|experiments\.json$|experiment-files\.json$)/.test(name)) node.url = 'https://github.com/foocker/ai-agent-book-readable/blob/main/' + name + (fragment ? '#' + fragment : '');
+        else if (/^(?:chapter\d+\/|scripts\/|EXPERIMENTS\.md$|experiments\.json$|experiment-files\.json$)/.test(name)) node.url = 'https://github.com/foocker/ai-agent-book-readable/blob/main/' + name + suffix;
       }
       node.children?.forEach(walk);
     };

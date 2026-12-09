@@ -3,7 +3,8 @@ import { test, expect } from '@playwright/test';
 test('homepage, navigation and mobile layout', async ({ page, isMobile }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('理解 Agent');
-  await expect(page.locator('.chapter-item')).toHaveCount(10);
+  await expect(page.locator('#chapters .chapter-item')).toHaveCount(10);
+  await expect(page.locator('#course .chapter-item')).toHaveCount(3);
   await page.getByRole('link', { name: '开始阅读' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('AI Agent 入门');
   await expect(page.locator('.prose figure')).toHaveCount(5);
