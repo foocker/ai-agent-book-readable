@@ -58,7 +58,7 @@ for (const [file, $] of parsed) {
     links++;
   }
 }
-assert.equal(images, 66, 'Every book figure must appear');
+assert.equal(images, 69, 'Every book figure must appear');
 assert.ok(mathPages >= 4, 'Mathematical chapters must render KaTeX');
 await stat(path.join(root, 'pagefind', 'pagefind.js'));
 assert.deepEqual(errors, []);

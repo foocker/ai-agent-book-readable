@@ -12,7 +12,7 @@ AI Agent 可读精简版。
 | --- | --- |
 | [第一章：AI Agent 入门](chapter1.md) | Agent 的组成、ReAct 循环、Harness、工作流与自主执行 |
 | [第二章：上下文工程](chapter2.md) | 消息与工具调用、缓存、提示词、Skills、状态与压缩 |
-| [第三章：用户记忆和知识库](chapter3.md) | 记忆提取与存储、RAG、检索与重排、知识更新 |
+| [第三章：用户记忆和知识库](chapter3.md) | 记忆表示与框架、RAG、OpenViking、知识更新 |
 | [第四章：工具](chapter4.md) | 接口与参数设计、MCP、工具发现、感知与执行 |
 | [第五章：Coding Agent 与通用 Agent](chapter5.md) | 开发流程、故障恢复、搜索与编辑、用代码完成任务 |
 | [第六章：交互](chapter6.md) | 异步事件、语音、Computer Use、机器人控制 |
